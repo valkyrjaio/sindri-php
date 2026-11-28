@@ -17,7 +17,7 @@
   ],
   "require"           : {
     "php"               : ">=8.4.27",
-    "nikic/php-parser"  : "^5.9.0",
+    "nikic/php-parser"  : "^5.10.0",
     "valkyrja/valkyrja" : "^26.24.3"
   },
   "autoload"          : {
