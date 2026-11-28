@@ -26,7 +26,7 @@ final class SindriInfo
      *
      * @var non-empty-string
      */
-    public const string VERSION_BUILD_DATE_TIME = 'November 27 2026 14:49:51 MST';
+    public const string VERSION_BUILD_DATE_TIME = 'November 28 2026 13:45:25 MST';
 
     /**
      * The CLI banner icon (Mjölnir).
