@@ -333,16 +333,16 @@
         },
         {
             "name": "valkyrja/valkyrja",
-            "version": "v26.24.5",
+            "version": "v26.24.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/valkyrjaio/valkyrja-php.git",
-                "reference": "b887fdfb7c0cb494aa6ce73ef5430dffe6cfe212"
+                "reference": "d701ff6366c44a98ea637753094609ed52c4c6b8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/valkyrjaio/valkyrja-php/zipball/b887fdfb7c0cb494aa6ce73ef5430dffe6cfe212",
-                "reference": "b887fdfb7c0cb494aa6ce73ef5430dffe6cfe212",
+                "url": "https://api.github.com/repos/valkyrjaio/valkyrja-php/zipball/d701ff6366c44a98ea637753094609ed52c4c6b8",
+                "reference": "d701ff6366c44a98ea637753094609ed52c4c6b8",
                 "shasum": ""
             },
             "require": {
@@ -355,7 +355,7 @@
             },
             "conflict": {
                 "async-aws/sqs": "<2.9.0",
-                "filp/whoops": "<2.19.4",
+                "filp/whoops": "<2.19.5",
                 "firebase/php-jwt": "<7.3.0",
                 "google/cloud-pubsub": "<2.26.0",
                 "guzzlehttp/guzzle": "<7.18.0",
@@ -366,14 +366,14 @@
                 "pda/pheanstalk": "<8.0.2",
                 "php-amqplib/php-amqplib": "<3.8.0",
                 "phpmailer/phpmailer": "<7.5.0",
-                "predis/predis": "<3.8.0",
+                "predis/predis": "<3.8.1",
                 "pusher/pusher-php-server": "<7.3.0",
                 "twig/twig": "<3.31.1",
                 "vonage/client-core": "<4.15.0"
             },
             "require-dev": {
                 "async-aws/sqs": "^2.9.0",
-                "filp/whoops": "^2.19.4",
+                "filp/whoops": "^2.19.5",
                 "firebase/php-jwt": "^7.3.0",
                 "google/cloud-pubsub": "^2.26.0",
                 "guzzlehttp/guzzle": "^7.18.0",
@@ -384,7 +384,7 @@
                 "pda/pheanstalk": "^8.0.2",
                 "php-amqplib/php-amqplib": "^3.8.0",
                 "phpmailer/phpmailer": "^7.5.0",
-                "predis/predis": "^3.8.0",
+                "predis/predis": "^3.8.1",
                 "pusher/pusher-php-server": "^7.3.0",
                 "twig/twig": "^3.31.1",
                 "vonage/client-core": "^4.15.0"
@@ -396,7 +396,7 @@
                 "ext-pdo": "Required to use the default ORM adapter (*)",
                 "ext-redis": "Required to use the default Cache store (^4.0|^5.0).",
                 "ext-sodium": "Required to use the default Crypt adapters and/or JWT EdDSA Algorithm (*)",
-                "filp/whoops": "Required to use the default Throwable handler (^2.19.4)",
+                "filp/whoops": "Required to use the default Throwable handler (^2.19.5)",
                 "firebase/php-jwt": "Required to use the default Jwt adapter (^7.3.0)",
                 "google/cloud-pubsub": "Required to use the Pub/Sub Queue processor (^2.26.0).",
                 "guzzlehttp/guzzle": "Required to use the default Client adapter (^7.18.0).",
@@ -408,7 +408,7 @@
                 "pda/pheanstalk": "Required to use the beanstalkd Queue processor (^8.0.2).",
                 "php-amqplib/php-amqplib": "Required to use the AMQP Queue processor (^3.8.0).",
                 "phpmailer/phpmailer": "Required to use the default Mail adapter (^7.5.0).",
-                "predis/predis": "Required to use the Redis Cache store and the Redis queue client (^3.8.0).",
+                "predis/predis": "Required to use the Redis Cache store and the Redis queue client (^3.8.1).",
                 "pusher/pusher-php-server": "Required to use the Pusher Broadcast adapter (^7.3.0).",
                 "spiral/roadrunner-http": "Required to use the RoadRunner worker entry point (^4.1.0).",
                 "twig/twig": "Required to use the Twig View engine (^3.31.1).",
@@ -438,10 +438,10 @@
             ],
             "support": {
                 "issues": "https://github.com/valkyrjaio/valkyrja-php/issues",
-                "source": "https://github.com/valkyrjaio/valkyrja-php/tree/v26.24.5"
+                "source": "https://github.com/valkyrjaio/valkyrja-php/tree/v26.24.6"
             },
-            "time": "2026-12-13T04:18:05+00:00",
-            "published-time": "2026-12-13T04:18:14+00:00"
+            "time": "2026-12-14T03:45:50+00:00",
+            "published-time": "2026-12-14T03:45:59+00:00"
         }
     ],
     "packages-dev": [],
