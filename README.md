@@ -88,7 +88,8 @@ vendor/bin/sindri cache
 
 ### Listing Available Commands
 
-Run `list` to see every command and its options:
+Run `list` to see every command. Run `help --command=<name>` to see the options
+of one command.
 
 ```
 vendor/bin/sindri list
