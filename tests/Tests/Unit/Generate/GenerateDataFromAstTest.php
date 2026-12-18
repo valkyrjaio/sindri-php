@@ -42,12 +42,17 @@ use Sindri\Tests\Fixtures\Http\Provider\ManualRouteProviderFixture as HttpManual
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\UnsupportedRouteProviderFixture as HttpUnsupportedRouteProviderClass;
+use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleEndComponentProviderFixture;
+use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleStartComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestServiceProviderFixture;
+use Sindri\Tests\Fixtures\Provider\Sub\TestSubComponentProviderFixture;
+use Sindri\Tests\Fixtures\Provider\TestComponentProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\ManualQueueRouteProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\TestMissingControllerProviderFixture as QueueMissingControllerProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\TestQueueRouteProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\UnsupportedQueueRouteProviderFixture;
 use Sindri\Tests\Unit\Abstract\TestCase;
+use Sindri\Throwable\Exception\SindriProviderCycleException;
 use Valkyrja\Cli\Interaction\Output\Contract\OutputContract;
 use Valkyrja\Cli\Interaction\Output\Factory\Contract\OutputFactoryContract;
 use Valkyrja\Cli\Routing\Data\Contract\RouteContract;
@@ -124,16 +129,49 @@ final class GenerateDataFromAstTest extends TestCase
         self::assertSame([], $result->httpRouteProviders);
     }
 
-    public function testWalkProviderSkipsAlreadyVisitedClass(): void
+    public function testWalkProviderThrowsForAProviderAlreadyOnThePath(): void
     {
         $walker = $this->makeWalker(self::createStub(OutputFactoryContract::class));
+        $config = $this->makeFixturesConfig();
 
-        $config  = new ConfigResult(namespace: 'App', dir: '/nonexistent/dir');
-        $visited = ['App\\Provider\\Missing' => true];
+        $this->expectException(SindriProviderCycleException::class);
+        $this->expectExceptionMessage(
+            'Component provider `' . TestComponentProviderFixture::class . '` names itself through its dependencies: '
+            . TestComponentProviderFixture::class . ' -> ' . TestComponentProviderFixture::class . '.'
+        );
 
-        $result = $walker->callWalkProviderWithVisited('App\\Provider\\Missing', $config, $visited);
+        $walker->callWalkProvider(TestComponentProviderFixture::class, $config, [TestComponentProviderFixture::class => true]);
+    }
 
-        self::assertSame([], $result->componentProviders);
+    public function testWalkProviderThrowsForACycleBetweenTwoProviders(): void
+    {
+        $walker = $this->makeWalker(self::createStub(OutputFactoryContract::class));
+        $config = $this->makeFixturesConfig();
+
+        $this->expectException(SindriProviderCycleException::class);
+        $this->expectExceptionMessage(
+            TestCycleStartComponentProviderFixture::class . ' -> ' . TestCycleEndComponentProviderFixture::class . ' -> ' . TestCycleStartComponentProviderFixture::class . '.'
+        );
+
+        $walker->callWalkProvider(TestCycleStartComponentProviderFixture::class, $config);
+    }
+
+    public function testWalkComponentProvidersRegistersAProviderEachTimeTheTreeNamesIt(): void
+    {
+        $walker = $this->makeWalker(self::createStub(OutputFactoryContract::class));
+        $config = new ConfigResult(
+            namespace: 'Sindri\\Tests\\Fixtures',
+            dir: $this->makeFixturesConfig()->dir,
+            providers: [TestSubComponentProviderFixture::class, TestComponentProviderFixture::class],
+        );
+
+        $result = $walker->callWalkComponentProviders($config);
+
+        // The sub provider registers once on its own, once under its parent, and the parent names the service provider too.
+        self::assertSame(
+            [TestServiceProviderFixture::class, TestServiceProviderFixture::class, TestServiceProviderFixture::class],
+            $result->serviceProviders
+        );
     }
 
     public function testWalkProviderExpandsRealProviderAndSubProviders(): void
@@ -1224,6 +1262,14 @@ final class GenerateDataFromAstTest extends TestCase
         return $output;
     }
 
+    private function makeFixturesConfig(): ConfigResult
+    {
+        /** @var non-empty-string $dir */
+        $dir = realpath(__DIR__ . '/../../Fixtures');
+
+        return new ConfigResult(namespace: 'Sindri\\Tests\\Fixtures', dir: $dir);
+    }
+
     private function makeWalker(OutputFactoryContract $outputFactory): object
     {
         $route = $this->createMock(RouteContract::class);
@@ -1231,8 +1277,6 @@ final class GenerateDataFromAstTest extends TestCase
         $route->expects($this->never())->method('getName');
 
         return new class($outputFactory, $route) extends GenerateDataFromAst {
-            private array $sharedVisitedMap = [];
-
             #[Override]
             protected function getConfigFilePath(): string
             {
@@ -1244,19 +1288,12 @@ final class GenerateDataFromAstTest extends TestCase
                 return $this->fqnToFilePath($fqn, $namespace, $srcDir);
             }
 
-            public function callWalkProvider(string $providerClass, ConfigResult $config): ComponentProviderResult
+            /**
+             * @param array<string, true> $path
+             */
+            public function callWalkProvider(string $providerClass, ConfigResult $config, array $path = []): ComponentProviderResult
             {
-                $visited = [];
-
-                return $this->walkProvider($providerClass, $config, $visited);
-            }
-
-            public function callWalkProviderWithVisited(
-                string $providerClass,
-                ConfigResult $config,
-                array $visited,
-            ): ComponentProviderResult {
-                return $this->walkProvider($providerClass, $config, $visited);
+                return $this->walkProvider($providerClass, $config, $path);
             }
 
             public function callWalkComponentProviders(ConfigResult $config): ComponentProviderResult

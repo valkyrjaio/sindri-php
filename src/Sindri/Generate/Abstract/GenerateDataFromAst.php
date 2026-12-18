@@ -57,6 +57,7 @@ use Sindri\Generator\Event\Contract\EventDataFileGeneratorContract;
 use Sindri\Generator\Grpc\Contract\GrpcDataFileGeneratorContract;
 use Sindri\Generator\Http\Contract\HttpDataFileGeneratorContract;
 use Sindri\Generator\Queue\Contract\QueueDataFileGeneratorContract;
+use Sindri\Throwable\Exception\SindriProviderCycleException;
 use Valkyrja\Cli\Interaction\Formatter\ErrorFormatter;
 use Valkyrja\Cli\Interaction\Formatter\HighlightedTextFormatter;
 use Valkyrja\Cli\Interaction\Formatter\SuccessFormatter;
@@ -70,6 +71,7 @@ use Valkyrja\Cli\Routing\Data\Contract\RouteContract;
 use Valkyrja\Http\Message\Enum\RequestMethod;
 use Valkyrja\Http\Routing\Data\Contract\DynamicRouteContract;
 
+use function array_keys;
 use function is_a;
 use function is_file;
 use function rtrim;
@@ -146,15 +148,16 @@ abstract class GenerateDataFromAst
      *
      * Each entry in $config->providers is fully expanded before moving to the
      * next, so the declaration order in the config controls the order providers
-     * appear in the result. Already-visited classes are skipped to prevent loops.
+     * appear in the result. A provider registers each time the tree names it.
+     *
+     * @throws SindriProviderCycleException When a provider names itself through its dependencies
      */
     protected function walkComponentProviders(ConfigResult $config): ComponentProviderResult
     {
-        $result  = new ComponentProviderResult();
-        $visited = [];
+        $result = new ComponentProviderResult();
 
         foreach ($config->providers as $providerClass) {
-            $result = $result->merge($this->walkProvider($providerClass, $config, $visited));
+            $result = $result->merge($this->walkProvider($providerClass, $config));
         }
 
         return $result;
@@ -167,15 +170,17 @@ abstract class GenerateDataFromAst
      * the current provider's own lists are appended. The caller controls load
      * order entirely through the config — this method imposes no additional rules.
      *
-     * @param array<string, true> $visited
+     * @param array<string, true> $path The providers on the path from the config to this provider
+     *
+     * @throws SindriProviderCycleException When the provider names itself through its dependencies
      */
-    protected function walkProvider(string $providerClass, ConfigResult $config, array &$visited): ComponentProviderResult
+    protected function walkProvider(string $providerClass, ConfigResult $config, array $path = []): ComponentProviderResult
     {
-        if (isset($visited[$providerClass])) {
-            return new ComponentProviderResult();
+        if (isset($path[$providerClass])) {
+            throw new SindriProviderCycleException($providerClass, array_keys($path));
         }
 
-        $visited[$providerClass] = true;
+        $path[$providerClass] = true;
 
         $filePath = $this->fqnToFilePath($providerClass, $config->namespace, $config->dir);
 
@@ -188,7 +193,7 @@ abstract class GenerateDataFromAst
         $aggregated = new ComponentProviderResult();
 
         foreach ($providerResult->componentProviders as $subProvider) {
-            $aggregated = $aggregated->merge($this->walkProvider($subProvider, $config, $visited));
+            $aggregated = $aggregated->merge($this->walkProvider($subProvider, $config, $path));
         }
 
         return $aggregated->merge($providerResult);
