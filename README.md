@@ -86,10 +86,9 @@ configuration overhead:
 vendor/bin/sindri cache
 ```
 
-See the [Sindri documentation][docs url] for the full list of cache
-generation commands and options.
-
 ### Listing Available Commands
+
+Run `list` to see every command and its options:
 
 ```
 vendor/bin/sindri list
@@ -98,8 +97,7 @@ vendor/bin/sindri list
 Documentation
 -------------
 
-Full Sindri [documentation][docs url] is baked into the repository so you
-can browse it offline.
+Read the Valkyrja documentation online at [docs.valkyrja.io][docs site url].
 
 For framework-level questions about Valkyrja itself, see the
 [Valkyrja framework repository][framework url].
@@ -153,7 +151,7 @@ Sindri is open-source software licensed under the
 [framework url]: https://github.com/valkyrjaio/valkyrja-php
 [github sindri]: https://github.com/valkyrjaio/sindri-php
 [starter url]: https://github.com/valkyrjaio/valkyrja-starter-app-php
-[docs url]: ./src/Valkyrja/README.md
+[docs site url]: https://docs.valkyrja.io
 [Versioning and Release Process url]: https://github.com/valkyrjaio/valkyrja-php/blob/26.x/src/Valkyrja/VERSIONING_AND_RELEASE_PROCESS.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
