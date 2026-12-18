@@ -47,6 +47,7 @@ use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleStartComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestServiceProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestSubComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\TestComponentProviderFixture;
+use Sindri\Tests\Fixtures\Provider\TestDiamondComponentProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\ManualQueueRouteProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\TestMissingControllerProviderFixture as QueueMissingControllerProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\TestQueueRouteProviderFixture;
@@ -168,6 +169,23 @@ final class GenerateDataFromAstTest extends TestCase
         $result = $walker->callWalkComponentProviders($config);
 
         // The sub provider registers once on its own, once under its parent, and the parent names the service provider too.
+        self::assertSame(
+            [TestServiceProviderFixture::class, TestServiceProviderFixture::class, TestServiceProviderFixture::class],
+            $result->serviceProviders
+        );
+    }
+
+    public function testWalkComponentProvidersRegistersAProviderTheTreeNamesOnTwoBranches(): void
+    {
+        $walker = $this->makeWalker(self::createStub(OutputFactoryContract::class));
+        $config = new ConfigResult(
+            namespace: 'Sindri\\Tests\\Fixtures',
+            dir: $this->makeFixturesConfig()->dir,
+            providers: [TestDiamondComponentProviderFixture::class],
+        );
+
+        $result = $walker->callWalkComponentProviders($config);
+
         self::assertSame(
             [TestServiceProviderFixture::class, TestServiceProviderFixture::class, TestServiceProviderFixture::class],
             $result->serviceProviders

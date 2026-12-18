@@ -155,9 +155,10 @@ abstract class GenerateDataFromAst
     protected function walkComponentProviders(ConfigResult $config): ComponentProviderResult
     {
         $result = new ComponentProviderResult();
+        $path   = [];
 
         foreach ($config->providers as $providerClass) {
-            $result = $result->merge($this->walkProvider($providerClass, $config));
+            $result = $result->merge($this->walkProvider($providerClass, $config, $path));
         }
 
         return $result;
@@ -174,7 +175,7 @@ abstract class GenerateDataFromAst
      *
      * @throws SindriProviderCycleException When the provider names itself through its dependencies
      */
-    protected function walkProvider(string $providerClass, ConfigResult $config, array $path = []): ComponentProviderResult
+    protected function walkProvider(string $providerClass, ConfigResult $config, array &$path): ComponentProviderResult
     {
         if (isset($path[$providerClass])) {
             throw new SindriProviderCycleException($providerClass, array_keys($path));
@@ -182,21 +183,25 @@ abstract class GenerateDataFromAst
 
         $path[$providerClass] = true;
 
-        $filePath = $this->fqnToFilePath($providerClass, $config->namespace, $config->dir);
+        try {
+            $filePath = $this->fqnToFilePath($providerClass, $config->namespace, $config->dir);
 
-        if ($filePath === '' || ! is_file($filePath)) {
-            return new ComponentProviderResult();
+            if ($filePath === '' || ! is_file($filePath)) {
+                return new ComponentProviderResult();
+            }
+
+            $providerResult = $this->componentProviderReader->readFile($filePath);
+
+            $aggregated = new ComponentProviderResult();
+
+            foreach ($providerResult->componentProviders as $subProvider) {
+                $aggregated = $aggregated->merge($this->walkProvider($subProvider, $config, $path));
+            }
+
+            return $aggregated->merge($providerResult);
+        } finally {
+            unset($path[$providerClass]);
         }
-
-        $providerResult = $this->componentProviderReader->readFile($filePath);
-
-        $aggregated = new ComponentProviderResult();
-
-        foreach ($providerResult->componentProviders as $subProvider) {
-            $aggregated = $aggregated->merge($this->walkProvider($subProvider, $config, $path));
-        }
-
-        return $aggregated->merge($providerResult);
     }
 
     /**
