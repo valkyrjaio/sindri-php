@@ -28,7 +28,7 @@ final class ComponentProviderResultTest extends TestCase
         self::assertSame([], $result->httpRouteProviders);
     }
 
-    public function testMergeDeduplicatesEachList(): void
+    public function testMergeAppendsEachListAndKeepsRepeats(): void
     {
         $a = new ComponentProviderResult(
             componentProviders: ['CompA', 'CompB'],
@@ -48,10 +48,10 @@ final class ComponentProviderResultTest extends TestCase
 
         $merged = $a->merge($b);
 
-        self::assertSame(['CompA', 'CompB', 'CompC'], $merged->componentProviders);
-        self::assertSame(['SvcA', 'SvcB'], $merged->serviceProviders);
-        self::assertSame(['LstA', 'LstB'], $merged->listenerProviders);
-        self::assertSame(['CliA', 'CliB'], $merged->cliRouteProviders);
-        self::assertSame(['HttpA', 'HttpB'], $merged->httpRouteProviders);
+        self::assertSame(['CompA', 'CompB', 'CompB', 'CompC'], $merged->componentProviders);
+        self::assertSame(['SvcA', 'SvcA', 'SvcB'], $merged->serviceProviders);
+        self::assertSame(['LstA', 'LstA', 'LstB'], $merged->listenerProviders);
+        self::assertSame(['CliA', 'CliA', 'CliB'], $merged->cliRouteProviders);
+        self::assertSame(['HttpA', 'HttpA', 'HttpB'], $merged->httpRouteProviders);
     }
 }

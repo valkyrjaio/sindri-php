@@ -12,9 +12,6 @@ declare(strict_types=1);
 
 namespace Sindri\Ast\Data\Result;
 
-use function array_unique;
-use function array_values;
-
 /**
  * Provider lists extracted from a single ComponentProviderContract source file.
  *
@@ -46,18 +43,18 @@ readonly class ComponentProviderResult
     }
 
     /**
-     * Merge another result into this one, deduplicating each list.
+     * Merge another result into this one, appending each list.
      */
     public function merge(self $other): self
     {
         return new self(
-            componentProviders: array_values(array_unique([...$this->componentProviders, ...$other->componentProviders])),
-            serviceProviders: array_values(array_unique([...$this->serviceProviders, ...$other->serviceProviders])),
-            listenerProviders: array_values(array_unique([...$this->listenerProviders, ...$other->listenerProviders])),
-            cliRouteProviders: array_values(array_unique([...$this->cliRouteProviders, ...$other->cliRouteProviders])),
-            httpRouteProviders: array_values(array_unique([...$this->httpRouteProviders, ...$other->httpRouteProviders])),
-            queueRouteProviders: array_values(array_unique([...$this->queueRouteProviders, ...$other->queueRouteProviders])),
-            grpcRouteProviders: array_values(array_unique([...$this->grpcRouteProviders, ...$other->grpcRouteProviders])),
+            componentProviders: [...$this->componentProviders, ...$other->componentProviders],
+            serviceProviders: [...$this->serviceProviders, ...$other->serviceProviders],
+            listenerProviders: [...$this->listenerProviders, ...$other->listenerProviders],
+            cliRouteProviders: [...$this->cliRouteProviders, ...$other->cliRouteProviders],
+            httpRouteProviders: [...$this->httpRouteProviders, ...$other->httpRouteProviders],
+            queueRouteProviders: [...$this->queueRouteProviders, ...$other->queueRouteProviders],
+            grpcRouteProviders: [...$this->grpcRouteProviders, ...$other->grpcRouteProviders],
         );
     }
 }
