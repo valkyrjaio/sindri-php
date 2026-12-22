@@ -4,7 +4,7 @@
   },
   "require-dev"       : {
     "valkyrja/ci-rector" : "^26.3.87",
-    "phpstan/phpstan" : "^2.4.0"
+    "phpstan/phpstan" : "^2.4.1"
   },
   "scripts"           : {
     "fix"   : "vendor/bin/rector",
