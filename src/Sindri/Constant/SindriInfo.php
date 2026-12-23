@@ -19,14 +19,14 @@ final class SindriInfo
      *
      * @var non-empty-string
      */
-    public const string VERSION = '26.10.35';
+    public const string VERSION = '26.10.36';
 
     /**
      * The Sindri package version build datetime.
      *
      * @var non-empty-string
      */
-    public const string VERSION_BUILD_DATE_TIME = 'December 22 2026 12:49:25 MST';
+    public const string VERSION_BUILD_DATE_TIME = 'December 23 2026 12:29:01 MST';
 
     /**
      * The CLI banner icon (Mjölnir).
