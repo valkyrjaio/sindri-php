@@ -1,6 +1,11 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/sindri/compare/v26.10.37...26.x)
+## [Unreleased](https://github.com/valkyrjaio/sindri/compare/v26.10.38...26.x)
+
+## [v26.10.38](https://github.com/valkyrjaio/sindri/compare/v26.10.37...v26.10.38) - 2026-12-25
+
+* [Dependency] build: Update composer dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/482
+* [Dependency] build: Update composer dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/483
 
 ## [v26.10.37](https://github.com/valkyrjaio/sindri/compare/v26.10.36...v26.10.37) - 2026-12-24
 
