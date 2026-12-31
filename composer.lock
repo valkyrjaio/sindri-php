@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f1262ac46bd87ad129b7e588fff73f31",
+    "content-hash": "493d0fc0ae6cb9827f1066bd03cbea8a",
     "packages": [
         {
             "name": "nikic/php-parser",
@@ -333,16 +333,16 @@
         },
         {
             "name": "valkyrja/valkyrja",
-            "version": "v26.25.10",
+            "version": "v26.25.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/valkyrjaio/valkyrja-php.git",
-                "reference": "823ea1480246601c417b37a1650039bbca9e89d5"
+                "reference": "bb419eb6fcbad5ac85df36c25d3e73d488004253"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/valkyrjaio/valkyrja-php/zipball/823ea1480246601c417b37a1650039bbca9e89d5",
-                "reference": "823ea1480246601c417b37a1650039bbca9e89d5",
+                "url": "https://api.github.com/repos/valkyrjaio/valkyrja-php/zipball/bb419eb6fcbad5ac85df36c25d3e73d488004253",
+                "reference": "bb419eb6fcbad5ac85df36c25d3e73d488004253",
                 "shasum": ""
             },
             "require": {
@@ -438,10 +438,10 @@
             ],
             "support": {
                 "issues": "https://github.com/valkyrjaio/valkyrja-php/issues",
-                "source": "https://github.com/valkyrjaio/valkyrja-php/tree/v26.25.10"
+                "source": "https://github.com/valkyrjaio/valkyrja-php/tree/v26.25.11"
             },
-            "time": "2026-12-29T19:56:26+00:00",
-            "published-time": "2026-12-29T19:56:37+00:00"
+            "time": "2026-12-30T19:25:09+00:00",
+            "published-time": "2026-12-30T19:25:20+00:00"
         }
     ],
     "packages-dev": [],
