@@ -1,6 +1,13 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/sindri/compare/v26.10.43...26.x)
+## [Unreleased](https://github.com/valkyrjaio/sindri/compare/v26.10.44...26.x)
+
+## [v26.10.44](https://github.com/valkyrjaio/sindri/compare/v26.10.43...v26.10.44) - 2026-12-31
+
+* [Dependency] build: Update composer dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/498
+* [Provider] fix: Register a provider each time the tree names it, and throw on a cycle by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/460
+* [Workflow] ci: Update .github workflow refs to v26.31.0 by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/501
+* [Dependency] build: Update composer dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/500
 
 ## [v26.10.43](https://github.com/valkyrjaio/sindri/compare/v26.10.42...v26.10.43) - 2026-12-30
 
