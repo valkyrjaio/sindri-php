@@ -257,7 +257,7 @@ class AstHttpDataFileGenerator extends AstFileGenerator implements HttpDataFileG
         $route = new DynamicRoute(
             path: $data->path !== '' ? $data->path : '/',
             name: $data->name !== '' ? $data->name : 'temp',
-            regex: '',
+            regex: $data->regex,
             parameters: $parameters,
             handler: $this->unreachableRouteHandler(),
         );
@@ -355,6 +355,29 @@ class AstHttpDataFileGenerator extends AstFileGenerator implements HttpDataFileG
     }
 
     /**
+     * Set the regex argument of a DynamicRoute construction, in place when it declares one.
+     */
+    protected function withRegexArg(New_ $routeExpr, String_ $regex): New_
+    {
+        $routeExpr = clone $routeExpr;
+        $declared  = $routeExpr->getArg('regex', 2);
+
+        if ($declared === null) {
+            $routeExpr->args[] = new Arg(value: $regex, name: new Identifier('regex'));
+
+            return $routeExpr;
+        }
+
+        foreach ($routeExpr->args as $position => $arg) {
+            if ($arg === $declared) {
+                $routeExpr->args[$position] = new Arg(value: $regex, name: $declared->name);
+            }
+        }
+
+        return $routeExpr;
+    }
+
+    /**
      * Pretty-print all routes into a PHP array literal string.
      *
      * For DynamicRoute expressions, injects the Processor-computed regex as a named arg
@@ -374,12 +397,8 @@ class AstHttpDataFileGenerator extends AstFileGenerator implements HttpDataFileG
             $data = $routeData[$key] ?? null;
 
             if ($data !== null && $data->isDynamic && $routeExpr instanceof New_) {
-                $computedRegex     = $data->parameters !== [] ? $this->computeRegex($data) : '';
-                $routeExpr         = clone $routeExpr;
-                $routeExpr->args[] = new Arg(
-                    value: new String_($computedRegex),
-                    name: new Identifier('regex'),
-                );
+                $computedRegex = $data->parameters !== [] ? $this->computeRegex($data) : $data->regex;
+                $routeExpr     = $this->withRegexArg($routeExpr, new String_($computedRegex));
             }
 
             $keyPhp         = $this->printer->prettyPrintExpr($this->buildEnumCaseExpr($key));
