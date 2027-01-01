@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c7fd75816132a147589d2ceb4897b407",
+    "content-hash": "402258aa6aa61e58b8d9ebf18ffdb883",
     "packages": [],
     "packages-dev": [
         {
@@ -220,16 +220,16 @@
         },
         {
             "name": "squizlabs/php_codesniffer",
-            "version": "4.0.4",
+            "version": "4.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCSStandards/PHP_CodeSniffer.git",
-                "reference": "bbdc3d0532623e21838b7041a4364383a8126f96"
+                "reference": "015fb144fffd383ef6925a8dd9d676198547f482"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/bbdc3d0532623e21838b7041a4364383a8126f96",
-                "reference": "bbdc3d0532623e21838b7041a4364383a8126f96",
+                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/015fb144fffd383ef6925a8dd9d676198547f482",
+                "reference": "015fb144fffd383ef6925a8dd9d676198547f482",
                 "shasum": ""
             },
             "require": {
@@ -300,27 +300,27 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-08-06T02:45:27+00:00",
-            "published-time": "2026-08-06T02:57:35+00:00"
+            "time": "2026-12-31T15:24:49+00:00",
+            "published-time": "2026-12-31T15:33:05+00:00"
         },
         {
             "name": "valkyrja/ci-phpcodesniffer",
-            "version": "v26.3.119",
+            "version": "v26.3.120",
             "source": {
                 "type": "git",
                 "url": "https://github.com/valkyrjaio/ci-phpcodesniffer-php.git",
-                "reference": "9c3b0bfc5fcc411f7f91cfb328267922491c5957"
+                "reference": "fbc32eaecd77a288d04ed2162661778eea26b806"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/valkyrjaio/ci-phpcodesniffer-php/zipball/9c3b0bfc5fcc411f7f91cfb328267922491c5957",
-                "reference": "9c3b0bfc5fcc411f7f91cfb328267922491c5957",
+                "url": "https://api.github.com/repos/valkyrjaio/ci-phpcodesniffer-php/zipball/fbc32eaecd77a288d04ed2162661778eea26b806",
+                "reference": "fbc32eaecd77a288d04ed2162661778eea26b806",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.27",
                 "slevomat/coding-standard": "^8.32.1",
-                "squizlabs/php_codesniffer": "^4.0.4"
+                "squizlabs/php_codesniffer": "^4.0.5"
             },
             "type": "project",
             "autoload": {
@@ -347,10 +347,10 @@
             ],
             "support": {
                 "issues": "https://github.com/valkyrjaio/ci-phpcodesniffer-php/issues",
-                "source": "https://github.com/valkyrjaio/ci-phpcodesniffer-php/tree/v26.3.119"
+                "source": "https://github.com/valkyrjaio/ci-phpcodesniffer-php/tree/v26.3.120"
             },
-            "time": "2026-12-30T18:16:44+00:00",
-            "published-time": "2026-12-30T18:16:56+00:00"
+            "time": "2026-12-31T18:39:34+00:00",
+            "published-time": "2026-12-31T18:39:43+00:00"
         }
     ],
     "aliases": [],
