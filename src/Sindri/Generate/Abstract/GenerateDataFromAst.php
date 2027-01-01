@@ -603,6 +603,7 @@ abstract class GenerateDataFromAst
         $isOptional    = $parameter->getArg('isOptional', 3)?->value;
         $shouldCapture = $parameter->getArg('shouldCapture', 4)?->value;
 
+        // The route provider reader leaves out a route that names a constant other than true, false and null.
         return $parameter->getArg('name', 0)?->value instanceof String_
             && ($isOptional === null || $isOptional instanceof ConstFetch)
             && ($shouldCapture === null || $shouldCapture instanceof ConstFetch);

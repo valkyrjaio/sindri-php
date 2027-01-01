@@ -25,6 +25,8 @@ use Valkyrja\Http\Routing\Data\Parameter;
 use Valkyrja\Http\Routing\Data\Route;
 use Valkyrja\Http\Routing\Provider\Contract\HttpRouteProviderContract;
 
+use const PHP_DEBUG;
+
 /**
  * An HTTP route provider whose getRoutes() returns shapes that the cache cannot hold.
  */
@@ -94,6 +96,13 @@ final class UnsupportedRouteProviderFixture implements HttpRouteProviderContract
                 'manual.dynamic-non-literal-optional-flag',
                 '',
                 [new Parameter(name: 'id', regex: '[0-9]+', isOptional: TestRouteConstantsFixture::FLAG)],
+                [self::class, 'handler'],
+            ),
+            new DynamicRoute(
+                '/manual-dynamic/{id}',
+                'manual.dynamic-global-constant-flag',
+                '',
+                [new Parameter(name: 'id', regex: '[0-9]+', isOptional: PHP_DEBUG)],
                 [self::class, 'handler'],
             ),
             new DynamicRoute(
