@@ -185,14 +185,10 @@ abstract class GenerateDataFromAst
      *
      * @param array<string, true> $path The providers on the path from the config to this provider
      *
-     * @throws SindriProviderCycleException When the provider names itself through its dependencies
+     * @throws SindriProviderCycleException When a provider names itself through its dependencies
      */
     protected function walkProvider(string $providerClass, ConfigResult $config, array &$path): ComponentProviderResult
     {
-        if (isset($path[$providerClass])) {
-            throw new SindriProviderCycleException($providerClass, array_keys($path));
-        }
-
         $path[$providerClass] = true;
 
         try {
@@ -207,6 +203,10 @@ abstract class GenerateDataFromAst
             $aggregated = new ComponentProviderResult();
 
             foreach ($providerResult->componentProviders as $subProvider) {
+                if (isset($path[$subProvider])) {
+                    throw new SindriProviderCycleException($subProvider, array_keys($path), $filePath);
+                }
+
                 $aggregated = $aggregated->merge($this->walkProvider($subProvider, $config, $path));
             }
 

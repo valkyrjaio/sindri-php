@@ -26,10 +26,12 @@ class SindriProviderCycleException extends SindriInvalidArgumentException
     /**
      * @param string       $provider The provider that names itself
      * @param list<string> $path     The providers on the path from the config to the provider
+     * @param string       $file     The file of the provider whose list closes the cycle
      */
     public function __construct(
         string $provider,
         array $path,
+        string $file,
         int $code = 0,
         Throwable|null $previous = null
     ) {
@@ -40,6 +42,10 @@ class SindriProviderCycleException extends SindriInvalidArgumentException
         $name  = $names[count($names) - 1];
         $chain = implode(' -> ', $names);
 
-        parent::__construct("Component provider `$name` names itself through its dependencies: $chain.", $code, $previous);
+        parent::__construct(
+            "Component provider `$name` names itself through its dependencies: $chain. The provider list in `$file` closes the cycle.",
+            $code,
+            $previous
+        );
     }
 }
