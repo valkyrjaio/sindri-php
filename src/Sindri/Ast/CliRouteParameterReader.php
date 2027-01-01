@@ -203,10 +203,7 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
         $args = [
             $this->buildNamedArg('name', $this->buildStringExpr($data->name)),
             $this->buildNamedArg('description', $this->buildStringExpr($data->description)),
-            $this->buildNamedArg(
-                'cast',
-                $this->buildCastExpr($data)
-            ),
+            $this->buildNamedArg('cast', $data->castExpr ?? new ConstFetch(new Name('null'))),
             $this->buildNamedArg('mode', $this->buildEnumCaseExpr($data->mode)),
             $this->buildNamedArg('valueMode', $this->buildEnumCaseExpr($data->valueMode)),
         ];
@@ -239,10 +236,7 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
             $this->buildNamedArg('name', $this->buildStringExpr($data->name)),
             $this->buildNamedArg('description', $this->buildStringExpr($data->description)),
             $this->buildNamedArg('valueDisplayName', $this->buildStringExpr($data->valueDisplayName)),
-            $this->buildNamedArg(
-                'cast',
-                $this->buildCastExpr($data)
-            ),
+            $this->buildNamedArg('cast', $data->castExpr ?? new ConstFetch(new Name('null'))),
             $this->buildNamedArg('defaultValue', $this->buildStringExpr($data->defaultValue)),
         ];
 
@@ -258,19 +252,5 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
         $args[] = $this->buildNamedArg('valueMode', $this->buildEnumCaseExpr($data->valueMode));
 
         return $this->buildNewExpr(OptionParameterModel::class, $args);
-    }
-
-    /**
-     * Build the cast argument of a parameter.
-     */
-    protected function buildCastExpr(CliArgumentParameterData|CliOptionParameterData $data): Expr
-    {
-        if ($data->castExpr !== null) {
-            return $data->castExpr;
-        }
-
-        return $data->cast !== null
-            ? $this->buildEnumCaseExpr($data->cast)
-            : new ConstFetch(new Name('null'));
     }
 }
