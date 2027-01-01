@@ -118,7 +118,7 @@ class CliRouteAttributeReader extends RouteAttributeReader implements CliRouteAt
         return new CliRouteData(
             name: $name,
             description: $description,
-            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass),
+            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass, $args),
             helpText: null,
             routeMatchedMiddleware: $routeMatchedMiddleware,
             routeDispatchedMiddleware: $routeDispatchedMiddleware,

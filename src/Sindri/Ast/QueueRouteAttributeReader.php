@@ -118,7 +118,7 @@ class QueueRouteAttributeReader extends RouteAttributeReader implements QueueRou
         return new QueueRouteData(
             name: $name,
             description: $description,
-            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass),
+            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass, $args),
             routeMatchedMiddleware: $routeMatchedMiddleware,
             routeDispatchedMiddleware: $routeDispatchedMiddleware,
             throwableCaughtMiddleware: $throwableCaughtMiddleware,

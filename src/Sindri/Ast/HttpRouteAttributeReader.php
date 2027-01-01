@@ -147,7 +147,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
             }
 
             foreach ($this->findAttributesOnNode($method, DynamicRoute::class, $useMap, $namespace) as $attr) {
-                $data = $this->buildRouteData($attr->args, $method, $useMap, $namespace, $currentClass, $classPathPrefix, $classNamePrefix);
+                $data = $this->buildRouteData($attr->args, $method, $useMap, $namespace, $currentClass, $classPathPrefix, $classNamePrefix, 3);
 
                 if ($data !== null) {
                     $routes[$data->name]    = $this->buildRouteExpr($data);
@@ -164,6 +164,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
      *
      * @param Arg[]                 $args
      * @param array<string, string> $useMap
+     * @param int                   $handlerPosition The position of the attribute's handler argument
      */
     protected function buildRouteData(
         array $args,
@@ -173,6 +174,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
         string $currentClass,
         string $classPathPrefix,
         string $classNamePrefix,
+        int $handlerPosition = 2,
     ): HttpRouteData|null {
         $path = $this->extractStringArg($args, 'path', 0, $useMap, $namespace, $currentClass);
         $name = $this->extractStringArg($args, 'name', 1, $useMap, $namespace, $currentClass);
@@ -211,7 +213,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
         return new HttpRouteData(
             path: $path,
             name: $name,
-            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass),
+            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass, $args, $handlerPosition),
             requestMethods: $requestMethods,
             routeMatchedMiddleware: $routeMatchedMiddleware,
             routeDispatchedMiddleware: $routeDispatchedMiddleware,
