@@ -23,6 +23,7 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\VariadicPlaceholder;
+use PhpParser\NodeTraverser;
 use Sindri\Ast\Abstract\AstReader;
 use Sindri\Ast\Contract\HttpRouteParameterReaderContract;
 use Sindri\Ast\Data\HttpParameterData;
@@ -205,7 +206,34 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
             cast: $this->extractStringArg($args, 'cast', 2, $useMap, $namespace, $currentClass) ?: null,
             isOptional: $this->extractBoolArg($args, 'isOptional', 3, $useMap, $namespace, $currentClass),
             shouldCapture: $this->extractBoolArg($args, 'shouldCapture', 4, $useMap, $namespace, $currentClass, true),
+            castExpr: $this->qualifyArg($args, 'cast', 2, $useMap, $namespace, $currentClass),
+            defaultExpr: $this->qualifyArg($args, 'default', 5, $useMap, $namespace, $currentClass),
         );
+    }
+
+    /**
+     * Get an argument's expression with each class name fully qualified, or null when it is absent.
+     *
+     * @param Arg[]                 $args
+     * @param array<string, string> $useMap
+     */
+    protected function qualifyArg(
+        array $args,
+        string $name,
+        int $position,
+        array $useMap,
+        string $namespace,
+        string $currentClass,
+    ): Expr|null {
+        $expr = $this->getAttrArg($args, $name, $position);
+
+        if (! $expr instanceof Expr) {
+            return null;
+        }
+
+        new NodeTraverser(new RouteExpressionQualifier($useMap, $namespace, $currentClass, ''))->traverse([$expr]);
+
+        return $expr;
     }
 
     /**
@@ -222,7 +250,9 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
             $this->buildNamedArg('regex', $regexExpr),
         ];
 
-        if ($data->cast !== null) {
+        if ($data->castExpr !== null) {
+            $args[] = $this->buildNamedArg('cast', $data->castExpr);
+        } elseif ($data->cast !== null) {
             $args[] = $this->buildNamedArg('cast', $this->buildEnumCaseExpr($data->cast));
         } else {
             $args[] = $this->buildNamedArg('cast', new ConstFetch(new Name('null')));
@@ -230,6 +260,10 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
 
         $args[] = $this->buildNamedArg('isOptional', $this->buildBoolExpr($data->isOptional));
         $args[] = $this->buildNamedArg('shouldCapture', $this->buildBoolExpr($data->shouldCapture));
+
+        if ($data->defaultExpr !== null) {
+            $args[] = $this->buildNamedArg('default', $data->defaultExpr);
+        }
 
         return $this->buildNewExpr(ParameterModel::class, $args);
     }
