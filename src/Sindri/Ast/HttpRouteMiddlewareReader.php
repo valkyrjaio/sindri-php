@@ -88,7 +88,7 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
     ): array {
         $requestMethodsExpr = $this->getAttrArg($args, 'requestMethods', 3);
 
-        // An empty list stays empty, as the framework keeps it. An absent or unreadable one takes the default.
+        // An empty list adds no default, so the method attributes alone decide. An absent or unreadable one takes it.
         if (! $requestMethodsExpr instanceof Array_) {
             return [
                 $this->getRequestMethodCase(RequestMethodEnum::HEAD),
