@@ -142,6 +142,7 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
             cast: $this->extractStringArg($args, 'cast', 2, $useMap, $namespace, $currentClass) ?: null,
             mode: $this->extractStringArg($args, 'mode', 3, $useMap, $namespace, $currentClass, ArgumentMode::class . '::' . ArgumentMode::OPTIONAL->name),
             valueMode: $this->extractStringArg($args, 'valueMode', 4, $useMap, $namespace, $currentClass, ArgumentValueMode::class . '::' . ArgumentValueMode::DEFAULT->name),
+            castExpr: $this->qualifyArg($args, 'cast', 2, $useMap, $namespace, $currentClass),
         );
     }
 
@@ -174,6 +175,7 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
             validValues: $this->extractStringListArg($args, 'validValues', 6, $useMap, $namespace, $currentClass),
             mode: $this->extractStringArg($args, 'mode', 7, $useMap, $namespace, $currentClass, OptionMode::class . '::' . OptionMode::OPTIONAL->name),
             valueMode: $this->extractStringArg($args, 'valueMode', 8, $useMap, $namespace, $currentClass, OptionValueMode::class . '::' . OptionValueMode::DEFAULT->name),
+            castExpr: $this->qualifyArg($args, 'cast', 3, $useMap, $namespace, $currentClass),
         );
     }
 
@@ -201,10 +203,7 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
         $args = [
             $this->buildNamedArg('name', $this->buildStringExpr($data->name)),
             $this->buildNamedArg('description', $this->buildStringExpr($data->description)),
-            $this->buildNamedArg(
-                'cast',
-                $data->cast !== null ? $this->buildEnumCaseExpr($data->cast) : new ConstFetch(new Name('null'))
-            ),
+            $this->buildNamedArg('cast', $data->castExpr ?? new ConstFetch(new Name('null'))),
             $this->buildNamedArg('mode', $this->buildEnumCaseExpr($data->mode)),
             $this->buildNamedArg('valueMode', $this->buildEnumCaseExpr($data->valueMode)),
         ];
@@ -237,10 +236,7 @@ class CliRouteParameterReader extends AstReader implements CliRouteParameterRead
             $this->buildNamedArg('name', $this->buildStringExpr($data->name)),
             $this->buildNamedArg('description', $this->buildStringExpr($data->description)),
             $this->buildNamedArg('valueDisplayName', $this->buildStringExpr($data->valueDisplayName)),
-            $this->buildNamedArg(
-                'cast',
-                $data->cast !== null ? $this->buildEnumCaseExpr($data->cast) : new ConstFetch(new Name('null'))
-            ),
+            $this->buildNamedArg('cast', $data->castExpr ?? new ConstFetch(new Name('null'))),
             $this->buildNamedArg('defaultValue', $this->buildStringExpr($data->defaultValue)),
         ];
 

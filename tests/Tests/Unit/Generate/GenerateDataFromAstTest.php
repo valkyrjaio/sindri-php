@@ -31,7 +31,9 @@ use Sindri\Ast\Data\Result\ComponentProviderResult;
 use Sindri\Ast\Data\Result\ConfigResult;
 use Sindri\Generate\Abstract\GenerateDataFromAst;
 use Sindri\Generator\Enum\GenerateStatus;
+use Sindri\Tests\Fixtures\Cli\Controller\ParameterCastControllerFixture;
 use Sindri\Tests\Fixtures\Cli\Provider\ManualRouteProviderFixture;
+use Sindri\Tests\Fixtures\Cli\Provider\ParameterCastRouteProviderFixture;
 use Sindri\Tests\Fixtures\Cli\Provider\TestMissingControllerProviderFixture;
 use Sindri\Tests\Fixtures\Cli\Provider\TestRouteProviderFixture;
 use Sindri\Tests\Fixtures\Cli\Provider\UnsupportedRouteProviderFixture;
@@ -59,8 +61,13 @@ use Sindri\Tests\Fixtures\Queue\Provider\TestQueueRouteProviderFixture;
 use Sindri\Tests\Fixtures\Queue\Provider\UnsupportedQueueRouteProviderFixture;
 use Sindri\Tests\Unit\Abstract\TestCase;
 use Sindri\Throwable\Exception\SindriProviderCycleException;
+use Valkyrja\Attribute\Collector\Collector;
 use Valkyrja\Cli\Interaction\Output\Contract\OutputContract;
 use Valkyrja\Cli\Interaction\Output\Factory\Contract\OutputFactoryContract;
+use Valkyrja\Cli\Routing\Collection\RouteCollection as CliRouteCollection;
+use Valkyrja\Cli\Routing\Collector\AttributeRouteCollector as CliAttributeRouteCollector;
+use Valkyrja\Cli\Routing\Data\Contract\ArgumentParameterContract;
+use Valkyrja\Cli\Routing\Data\Contract\OptionParameterContract;
 use Valkyrja\Cli\Routing\Data\Contract\RouteContract;
 use Valkyrja\Container\Manager\Container;
 use Valkyrja\Http\Message\Enum\RequestMethod;
@@ -72,6 +79,7 @@ use Valkyrja\Http\Routing\Data\Route;
 use Valkyrja\Http\Routing\Matcher\Matcher;
 use Valkyrja\Http\Routing\Processor\Processor;
 use Valkyrja\Http\Routing\Throwable\Exception\HttpRoutingInvalidRoutePathException;
+use Valkyrja\Reflection\Reflector\Reflector;
 
 use function array_map;
 use function array_values;
@@ -1077,6 +1085,35 @@ final class GenerateDataFromAstTest extends TestCase
         self::assertStringContainsString("'test.route' => static fn ()", $contents);
         self::assertStringContainsString("'/test' => 'test.route'", $contents);
         $this->assertParsesAsPhp($contents);
+    }
+
+    public function testACachedCommandParameterKeepsItsCast(): void
+    {
+        $contents = $this->generateCliDataContents([ParameterCastRouteProviderFixture::class]);
+        $file     = sys_get_temp_dir() . '/' . uniqid('sindri-', true) . '.php';
+        $class    = uniqid('CachedCliRoutingData');
+
+        file_put_contents($file, str_replace('class AppCliRoutingData', "class $class", $contents));
+
+        require_once $file;
+
+        unlink($file);
+
+        $cached = new CliRouteCollection();
+        $cached->setFromData(new ('Sindri\\Tests\\Fixtures\\Cli\\Data\\' . $class)());
+
+        $routes   = new CliAttributeRouteCollector(new Collector(), new Reflector())->getRoutes(ParameterCastControllerFixture::class);
+        $describe = static fn (ArgumentParameterContract|OptionParameterContract $parameter): array => [
+            $parameter->getName(),
+            $parameter->hasCast() ? $parameter->getCast()->jsonSerialize() : null,
+        ];
+
+        self::assertCount(1, $routes);
+
+        $cachedRoute = $cached->get('cast');
+
+        self::assertSame(array_map($describe, $routes[0]->getArguments()), array_map($describe, $cachedRoute->getArguments()));
+        self::assertSame(array_map($describe, $routes[0]->getOptions()), array_map($describe, $cachedRoute->getOptions()));
     }
 
     public function testACachedAttributeParameterKeepsItsCastAndItsDefault(): void
