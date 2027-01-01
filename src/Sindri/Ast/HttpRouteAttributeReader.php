@@ -213,7 +213,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
         return new HttpRouteData(
             path: $path,
             name: $name,
-            handler: $this->updateHandler($method, $useMap, $namespace, $currentClass, $args, $handlerPosition),
+            handler: $this->resolveHandler($args, $handlerPosition, $method, $useMap, $namespace, $currentClass),
             requestMethods: $requestMethods,
             routeMatchedMiddleware: $routeMatchedMiddleware,
             routeDispatchedMiddleware: $routeDispatchedMiddleware,

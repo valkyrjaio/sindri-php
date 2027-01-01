@@ -19,20 +19,36 @@ use Sindri\Ast\Data\HandlerData;
 abstract class RouteAttributeReader extends AstReader
 {
     /**
-     * Resolve the handler from #[Route\Handler], then from the route attribute's own handler argument,
-     * or fall back to [CurrentClass::class, methodName].
+     * Resolve the handler from #[Route\Handler] or fall back to [CurrentClass::class, methodName].
      *
      * @param array<string, string> $useMap
-     * @param Arg[]                 $args     The arguments of the route attribute
-     * @param int                   $position The position of its handler argument
      */
     protected function updateHandler(
         ClassMethod $method,
         array $useMap,
         string $namespace,
         string $currentClass,
-        array $args = [],
-        int $position = 2,
+    ): HandlerData {
+        /** @var class-string $currentClass */
+        return $this->getAttributedHandler($method, $useMap, $namespace, $currentClass)
+            ?? new HandlerData(class: $currentClass, method: $method->name->toString());
+    }
+
+    /**
+     * Resolve the handler from #[Route\Handler], then from the route attribute's own handler argument,
+     * then from updateHandler().
+     *
+     * @param Arg[]                 $args     The arguments of the route attribute
+     * @param int                   $position The position of its handler argument
+     * @param array<string, string> $useMap
+     */
+    protected function resolveHandler(
+        array $args,
+        int $position,
+        ClassMethod $method,
+        array $useMap,
+        string $namespace,
+        string $currentClass,
     ): HandlerData {
         $attributed = $this->getAttributedHandler($method, $useMap, $namespace, $currentClass);
 
@@ -46,8 +62,7 @@ abstract class RouteAttributeReader extends AstReader
             return $declared;
         }
 
-        /** @var class-string $currentClass */
-        return new HandlerData(class: $currentClass, method: $method->name->toString());
+        return $this->updateHandler($method, $useMap, $namespace, $currentClass);
     }
 
     /**
