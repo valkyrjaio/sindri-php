@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Sindri\Tests\Unit\Ast\Data;
 
+use PhpParser\Node\Scalar\String_;
 use Sindri\Ast\Data\HttpParameterData;
 use Sindri\Tests\Unit\Abstract\TestCase;
 
@@ -44,5 +45,23 @@ final class HttpParameterDataTest extends TestCase
         $data = new HttpParameterData(name: 'id', regex: '[0-9]+');
 
         self::assertTrue($data->shouldCapture);
+    }
+
+    public function testConstructorDefaultsTheExpressionsToNull(): void
+    {
+        $data = new HttpParameterData(name: 'id', regex: '[0-9]+');
+
+        self::assertNull($data->castExpr);
+        self::assertNull($data->defaultExpr);
+    }
+
+    public function testConstructorStoresTheExpressions(): void
+    {
+        $cast    = new String_('cast');
+        $default = new String_('default');
+        $data    = new HttpParameterData(name: 'id', regex: '[0-9]+', castExpr: $cast, defaultExpr: $default);
+
+        self::assertSame($cast, $data->castExpr);
+        self::assertSame($default, $data->defaultExpr);
     }
 }

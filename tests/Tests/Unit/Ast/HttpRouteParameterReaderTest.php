@@ -309,12 +309,13 @@ final class HttpRouteParameterReaderTest extends TestCase
         self::assertSame('null', $castArg->value->name->toString());
     }
 
-    public function testBuildParameterExprProducesClassConstFetchWhenCastIsNonNull(): void
+    public function testBuildParameterExprWritesTheCastExpression(): void
     {
+        $cast = new String_('cast');
         $data = new HttpParameterData(
             name: 'id',
             regex: '[0-9]+',
-            cast: 'Valkyrja\\Some\\Enum\\CastEnum::INT',
+            castExpr: $cast,
         );
 
         $expr = $this->proxy->callBuildParameterExpr($data);
@@ -332,7 +333,7 @@ final class HttpRouteParameterReaderTest extends TestCase
         }
 
         self::assertNotNull($castArg);
-        self::assertInstanceOf(ClassConstFetch::class, $castArg->value);
+        self::assertSame($cast, $castArg->value);
     }
 
     // -------------------------------------------------------------------------
