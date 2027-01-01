@@ -18,6 +18,8 @@ use Valkyrja\Container\Manager\Contract\ContainerContract;
 use Valkyrja\Http\Message\Enum\RequestMethod;
 use Valkyrja\Http\Message\Response\Contract\ResponseContract;
 use Valkyrja\Http\Message\Response\Response;
+use Valkyrja\Http\Routing\Attribute\DynamicRoute as DynamicRouteAttribute;
+use Valkyrja\Http\Routing\Attribute\Parameter as ParameterAttribute;
 use Valkyrja\Http\Routing\Data\DynamicRoute;
 use Valkyrja\Http\Routing\Data\Parameter;
 use Valkyrja\Http\Routing\Data\Route;
@@ -61,8 +63,35 @@ final class UnsupportedRouteProviderFixture implements HttpRouteProviderContract
         return [
             new DynamicRoute(
                 '/manual-dynamic/{id}',
-                'manual.dynamic',
-                '/^\/manual-dynamic\/(?<id>[0-9]+)$/',
+                'manual.dynamic-non-literal-regex',
+                TestRouteConstantsFixture::HTTP_NAME,
+                [new Parameter(name: 'id', regex: '[0-9]+')],
+                [self::class, 'handler'],
+            ),
+            new DynamicRoute(
+                '/manual-dynamic/{id}',
+                'manual.dynamic-non-literal-parameters',
+                '',
+                TestRouteConstantsFixture::PARAMETERS,
+                [self::class, 'handler'],
+            ),
+            new DynamicRoute(
+                '/manual-dynamic/{id}',
+                'manual.dynamic-unreadable-parameter',
+                '',
+                [new Parameter(name: 'id', regex: '[0-9]+')],
+                [self::class, 'handler'],
+            ),
+            new DynamicRoute(
+                '/manual-dynamic/{id}',
+                'manual.dynamic-other-parameter-class',
+                '',
+                [new ParameterAttribute(name: 'id', regex: '[0-9]+')],
+                [self::class, 'handler'],
+            ),
+            new DynamicRouteAttribute(
+                '/manual-dynamic/{id}',
+                'manual.dynamic-other-route-class',
                 [new Parameter(name: 'id', regex: '[0-9]+')],
                 [self::class, 'handler'],
             ),

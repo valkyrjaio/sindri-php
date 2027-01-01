@@ -12,12 +12,14 @@ declare(strict_types=1);
 
 namespace Sindri\Generate\Abstract;
 
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassMethod;
 use ReflectionClass;
 use ReflectionException;
 use Sindri\Ast\CliRouteAttributeReader;
@@ -28,16 +30,19 @@ use Sindri\Ast\Contract\ComponentProviderReaderContract;
 use Sindri\Ast\Contract\ConfigReaderContract;
 use Sindri\Ast\Contract\GrpcRouteAttributeReaderContract;
 use Sindri\Ast\Contract\HttpRouteAttributeReaderContract;
+use Sindri\Ast\Contract\HttpRouteParameterReaderContract;
 use Sindri\Ast\Contract\ListenerAttributeReaderContract;
 use Sindri\Ast\Contract\ListenerProviderReaderContract;
 use Sindri\Ast\Contract\QueueRouteAttributeReaderContract;
 use Sindri\Ast\Contract\RouteProviderReaderContract;
 use Sindri\Ast\Contract\ServiceProviderReaderContract;
+use Sindri\Ast\Data\HttpParameterData;
 use Sindri\Ast\Data\HttpRouteData;
 use Sindri\Ast\Data\Result\ComponentProviderResult;
 use Sindri\Ast\Data\Result\ConfigResult;
 use Sindri\Ast\GrpcRouteAttributeReader;
 use Sindri\Ast\HttpRouteAttributeReader;
+use Sindri\Ast\HttpRouteParameterReader;
 use Sindri\Ast\ListenerAttributeReader;
 use Sindri\Ast\ListenerProviderReader;
 use Sindri\Ast\QueueRouteAttributeReader;
@@ -70,8 +75,11 @@ use Valkyrja\Cli\Interaction\Output\Factory\Contract\OutputFactoryContract;
 use Valkyrja\Cli\Routing\Data\Contract\RouteContract;
 use Valkyrja\Http\Message\Enum\RequestMethod;
 use Valkyrja\Http\Routing\Data\Contract\DynamicRouteContract;
+use Valkyrja\Http\Routing\Data\DynamicRoute;
+use Valkyrja\Http\Routing\Data\Parameter;
 
 use function array_keys;
+use function count;
 use function is_a;
 use function is_file;
 use function rtrim;
@@ -102,6 +110,7 @@ abstract class GenerateDataFromAst
         protected HttpDataFileGeneratorContract $httpGenerator = new AstHttpDataFileGenerator(),
         protected QueueDataFileGeneratorContract $queueGenerator = new AstQueueDataFileGenerator(),
         protected GrpcDataFileGeneratorContract $grpcGenerator = new AstGrpcDataFileGenerator(),
+        protected HttpRouteParameterReaderContract $httpRouteParameterReader = new HttpRouteParameterReader(),
     ) {
     }
 
@@ -479,15 +488,24 @@ abstract class GenerateDataFromAst
         foreach ($manualRoutes as $routeExpr) {
             $className = $this->getManualRouteClassName($routeExpr);
 
-            if ($className === null || is_a($className, DynamicRouteContract::class, true)) {
+            if ($className === null) {
+                continue;
+            }
+
+            $isDynamic = $className === DynamicRoute::class;
+
+            // Another dynamic route class, such as the attribute, can order its arguments differently.
+            if (! $isDynamic && is_a($className, DynamicRouteContract::class, true)) {
                 continue;
             }
 
             $path           = $this->getManualRouteStringArg($routeExpr, 'path', 0);
             $name           = $this->getManualRouteStringArg($routeExpr, 'name', 1);
-            $requestMethods = $this->getManualRouteRequestMethods($routeExpr);
+            $requestMethods = $this->getManualRouteRequestMethods($routeExpr, $isDynamic ? 5 : 3);
+            $regex          = $isDynamic ? $this->getManualRouteStringArg($routeExpr, 'regex', 2) : '';
+            $parameters     = $isDynamic ? $this->getManualRouteParameters($routeExpr) : [];
 
-            if ($path === null || $name === null || $requestMethods === null) {
+            if ($path === null || $name === null || $requestMethods === null || $regex === null || $parameters === null) {
                 continue;
             }
 
@@ -496,6 +514,9 @@ abstract class GenerateDataFromAst
                 path: $path,
                 name: $name,
                 requestMethods: $requestMethods,
+                isDynamic: $isDynamic,
+                parameters: $parameters,
+                regex: $regex,
             );
         }
 
@@ -533,14 +554,47 @@ abstract class GenerateDataFromAst
     }
 
     /**
+     * Read the parameters of a manual dynamic route, or null when one of them is unreadable.
+     *
+     * @return HttpParameterData[]|null
+     */
+    protected function getManualRouteParameters(New_ $routeExpr): array|null
+    {
+        $value = $routeExpr->getArg('parameters', 3)?->value;
+
+        if (! $value instanceof Array_) {
+            return null;
+        }
+
+        foreach ($value->items as $item) {
+            $parameter = $item?->value;
+
+            if (! $parameter instanceof New_ || $this->getManualRouteClassName($parameter) !== Parameter::class) {
+                return null;
+            }
+        }
+
+        $parameters = $this->httpRouteParameterReader->updateParameters(
+            args: [new Arg(value: $value, name: new Identifier('parameters'))],
+            method: new ClassMethod('getRoutes'),
+            useMap: [],
+            namespace: '',
+            currentClass: '',
+        );
+
+        // The reader drops a parameter it cannot read, and the regex is wrong without it.
+        return count($parameters) === count($value->items) ? $parameters : null;
+    }
+
+    /**
      * Read the request methods of a manual HTTP route as "FQN::CASE" strings, or null when the
      * argument is present and unreadable.
      *
      * @return string[]|null
      */
-    protected function getManualRouteRequestMethods(New_ $routeExpr): array|null
+    protected function getManualRouteRequestMethods(New_ $routeExpr, int $position = 3): array|null
     {
-        $argument = $routeExpr->getArg('requestMethods', 3);
+        $argument = $routeExpr->getArg('requestMethods', $position);
 
         if ($argument === null) {
             // Route::__construct defaults to these two.

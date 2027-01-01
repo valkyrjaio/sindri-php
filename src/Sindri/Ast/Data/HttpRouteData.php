@@ -42,6 +42,7 @@ readonly class HttpRouteData implements HttpRouteDataContract
      * @param class-string|null   $responseStruct            FQN of the response struct class, or null
      * @param bool                $isDynamic                 Whether this is a dynamic (parameterized) route
      * @param HttpParameterData[] $parameters                URL parameters (populated when isDynamic is true)
+     * @param string              $regex                     The regex that the route declares, or an empty string when the processor builds it
      */
     public function __construct(
         public string $path,
@@ -57,6 +58,7 @@ readonly class HttpRouteData implements HttpRouteDataContract
         public string|null $responseStruct = null,
         public bool $isDynamic = false,
         public array $parameters = [],
+        public string $regex = '',
     ) {
     }
 }

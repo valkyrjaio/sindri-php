@@ -24,6 +24,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\ParserFactory;
+use PHPUnit\Framework\Attributes\TestWith;
 use ReflectionClass;
 use Sindri\Ast\ConfigReader;
 use Sindri\Ast\Data\Result\ComponentProviderResult;
@@ -38,6 +39,7 @@ use Sindri\Tests\Fixtures\Event\Provider\TestListenerProviderFixture;
 use Sindri\Tests\Fixtures\Event\Provider\TestMissingListenerProviderFixture;
 use Sindri\Tests\Fixtures\Grpc\Provider\TestGrpcRouteProviderFixture;
 use Sindri\Tests\Fixtures\Grpc\Provider\TestMissingControllerProviderFixture as GrpcTestMissingControllerProviderClass;
+use Sindri\Tests\Fixtures\Http\Provider\ManualDynamicRouteProviderFixture as HttpManualDynamicRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\ManualRouteProviderFixture as HttpManualRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
@@ -57,15 +59,23 @@ use Sindri\Throwable\Exception\SindriProviderCycleException;
 use Valkyrja\Cli\Interaction\Output\Contract\OutputContract;
 use Valkyrja\Cli\Interaction\Output\Factory\Contract\OutputFactoryContract;
 use Valkyrja\Cli\Routing\Data\Contract\RouteContract;
+use Valkyrja\Container\Manager\Container;
 use Valkyrja\Http\Message\Enum\RequestMethod;
+use Valkyrja\Http\Routing\Collection\RouteCollection;
+use Valkyrja\Http\Routing\Data\Contract\DynamicRouteContract;
 use Valkyrja\Http\Routing\Data\Route;
+use Valkyrja\Http\Routing\Matcher\Matcher;
+use Valkyrja\Http\Routing\Processor\Processor;
 
 use function file_get_contents;
+use function file_put_contents;
 use function glob;
 use function mkdir;
 use function realpath;
 use function rmdir;
+use function str_replace;
 use function sys_get_temp_dir;
+use function uniqid;
 use function unlink;
 
 final class GenerateDataFromAstTest extends TestCase
@@ -1113,8 +1123,8 @@ final class GenerateDataFromAstTest extends TestCase
     {
         $contents = $this->generateHttpDataContents([HttpUnsupportedRouteProviderClass::class]);
 
-        // A manual DynamicRoute stays unsupported, because the reader extracts no parameters
-        // and the generator computes the regex that a dynamic route is matched by from them.
+        // A dynamic route is matched by its regex, so a regex or a parameter that the reader
+        // cannot read leaves the route out.
         self::assertStringNotContainsString('manual.dynamic', $contents);
         self::assertStringNotContainsString('manual.non-literal-path', $contents);
         self::assertStringNotContainsString("'/manual-non-literal-name'", $contents);
@@ -1133,6 +1143,60 @@ final class GenerateDataFromAstTest extends TestCase
         self::assertStringContainsString('dynamicPaths: [],', $contents);
         self::assertStringContainsString('regexes: [],', $contents);
         $this->assertParsesAsPhp($contents);
+    }
+
+    /**
+     * @param array<string, string|null>|null $expected The parameter values by name, or null for no match
+     */
+    #[TestWith(['/users/5', RequestMethod::GET, 'users.show', ['id' => '5']])]
+    #[TestWith(['/users/5', RequestMethod::PUT, 'users.update', ['id' => '5']])]
+    #[TestWith(['/users/abc', RequestMethod::GET, null, null])]
+    #[TestWith(['/users/5', RequestMethod::DELETE, null, null])]
+    #[TestWith(['/posts', RequestMethod::GET, 'posts.index', ['page' => '1']])]
+    #[TestWith(['/posts/3', RequestMethod::GET, 'posts.index', ['page' => '3']])]
+    #[TestWith(['/files/a.txt', RequestMethod::GET, 'files.show', ['name' => 'a']])]
+    #[TestWith(['/files/a', RequestMethod::GET, null, null])]
+    #[TestWith(['/about', RequestMethod::GET, 'about', []])]
+    public function testAManualDynamicRouteMatchesTheSameWithAndWithoutTheCache(
+        string $path,
+        RequestMethod $requestMethod,
+        string|null $name,
+        array|null $expected,
+    ): void {
+        $contents = $this->generateHttpDataContents([HttpManualDynamicRouteProviderClass::class]);
+        $file     = sys_get_temp_dir() . '/' . uniqid('sindri-', true) . '.php';
+        $class    = uniqid('CachedHttpRoutingData');
+
+        file_put_contents($file, str_replace('class AppHttpRoutingData', "class $class", $contents));
+
+        require $file;
+
+        unlink($file);
+
+        $cached = new RouteCollection();
+        $cached->setFromData(new ('Sindri\\Tests\\Fixtures\\Http\\Data\\' . $class)());
+
+        $uncached = new RouteCollection();
+
+        foreach (new HttpManualDynamicRouteProviderClass()->getRoutes() as $route) {
+            $uncached->add(new Processor()->route($route));
+        }
+
+        foreach ([$uncached, $cached] as $collection) {
+            $route = new Matcher(collection: $collection, container: new Container())->match($path, $requestMethod);
+
+            self::assertSame($name, $route?->getName());
+
+            if ($route instanceof DynamicRouteContract) {
+                $values = [];
+
+                foreach ($route->getParameters() as $parameter) {
+                    $values[$parameter->getName()] = $parameter->getValue();
+                }
+
+                self::assertSame($expected, $values);
+            }
+        }
     }
 
     public function testGetManualRouteRequestMethodsRejectsADynamicCaseName(): void

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Sindri\Tests\Fixtures;
 
 use Valkyrja\Http\Message\Enum\RequestMethod;
+use Valkyrja\Http\Routing\Data\Contract\ParameterContract;
 
 /**
  * Public constants a route provider can read, for the route arguments a reader cannot read.
@@ -30,6 +31,9 @@ final class TestRouteConstantsFixture
 
     /** @var RequestMethod[] */
     public const array REQUEST_METHODS = [RequestMethod::OPTIONS];
+
+    /** @var ParameterContract[] */
+    public const array PARAMETERS = [];
 
     /** @var array{RequestMethod[]} */
     public const array SPREAD_ARGUMENTS = [[RequestMethod::OPTIONS]];
