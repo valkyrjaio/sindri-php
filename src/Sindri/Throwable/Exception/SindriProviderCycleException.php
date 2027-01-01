@@ -15,7 +15,11 @@ namespace Sindri\Throwable\Exception;
 use Sindri\Throwable\Exception\Abstract\SindriInvalidArgumentException;
 use Throwable;
 
+use function array_map;
+use function basename;
+use function count;
 use function implode;
+use function str_replace;
 
 class SindriProviderCycleException extends SindriInvalidArgumentException
 {
@@ -29,8 +33,13 @@ class SindriProviderCycleException extends SindriInvalidArgumentException
         int $code = 0,
         Throwable|null $previous = null
     ) {
-        $chain = implode(' -> ', [...$path, $provider]);
+        $names = array_map(
+            static fn (string $class): string => basename(str_replace('\\', '/', $class)),
+            [...$path, $provider]
+        );
+        $name  = $names[count($names) - 1];
+        $chain = implode(' -> ', $names);
 
-        parent::__construct("Component provider `$provider` names itself through its dependencies: $chain.", $code, $previous);
+        parent::__construct("Component provider `$name` names itself through its dependencies: $chain.", $code, $previous);
     }
 }
