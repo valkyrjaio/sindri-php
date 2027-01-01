@@ -184,7 +184,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
         $path = $this->updatePath($path, $classPathPrefix, $method, $useMap, $namespace, $currentClass);
         $name = $this->updateName($name, $classNamePrefix, $method, $useMap, $namespace, $currentClass);
 
-        // Mirror RouteFactory::fromRoute(): the path alone decides, whichever attribute declares it
+        // The path alone decides, whichever attribute declares it
         $isDynamic = str_contains($path, '{');
 
         $requestMethods = $this->middlewareReader->updateRequestMethods(
@@ -293,7 +293,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
             $this->buildNamedArg('name', $this->buildEnumCaseExpr($data->name)),
         ];
 
-        if ($data->isDynamic && $data->parameters !== []) {
+        if ($data->isDynamic) {
             $args[] = $this->buildNamedArg('parameters', $this->parameterReader->buildParameterListExpr($data->parameters));
         }
 

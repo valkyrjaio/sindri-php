@@ -440,6 +440,8 @@ final class HttpRouteAttributeReaderTest extends TestCase
 
         self::assertArrayHasKey('bad.non-new', $result->routes);
         self::assertSame([], $result->routeData['bad.non-new']->parameters);
+        // DynamicRoute requires the argument, so the generated route holds the empty list.
+        self::assertStringContainsString('parameters: []', new Standard()->prettyPrintExpr($result->routes['bad.non-new']));
     }
 
     public function testReadBadFileSkipsParameterWithEmptyName(): void
