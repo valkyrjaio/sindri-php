@@ -23,7 +23,6 @@ use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\VariadicPlaceholder;
-use PhpParser\NodeTraverser;
 use Sindri\Ast\Abstract\AstReader;
 use Sindri\Ast\Contract\HttpRouteParameterReaderContract;
 use Sindri\Ast\Data\HttpParameterData;
@@ -209,38 +208,6 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
             castExpr: $this->qualifyArg($args, 'cast', 2, $useMap, $namespace, $currentClass),
             defaultExpr: $this->qualifyArg($args, 'default', 5, $useMap, $namespace, $currentClass),
         );
-    }
-
-    /**
-     * Get an argument's expression in a form that another class can evaluate, or null when it is absent.
-     *
-     * @param Arg[]                 $args
-     * @param array<string, string> $useMap
-     */
-    protected function qualifyArg(
-        array $args,
-        string $name,
-        int $position,
-        array $useMap,
-        string $namespace,
-        string $currentClass,
-    ): Expr|null {
-        $expr = $this->getAttrArg($args, $name, $position);
-
-        if (! $expr instanceof Expr) {
-            return null;
-        }
-
-        /** @var class-string $currentClass */
-        $traverser = new NodeTraverser(
-            new RouteExpressionQualifier($useMap, $namespace, $currentClass, ''),
-            new ScopedConstantInliner($currentClass),
-        );
-
-        /** @var array{Expr} $nodes */
-        $nodes = $traverser->traverse([$expr]);
-
-        return $nodes[0];
     }
 
     /**

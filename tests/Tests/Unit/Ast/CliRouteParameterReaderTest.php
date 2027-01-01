@@ -17,7 +17,6 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
@@ -266,12 +265,13 @@ final class CliRouteParameterReaderTest extends TestCase
         self::assertSame('null', $castArg->value->name->toString());
     }
 
-    public function testBuildArgumentExprProducesClassConstFetchWhenCastIsNonNull(): void
+    public function testBuildArgumentExprWritesTheCastExpression(): void
     {
+        $cast = new String_('cast');
         $data = new CliArgumentParameterData(
             name: 'file',
             description: 'Input file',
-            cast: 'Valkyrja\\Cli\\Routing\\Enum\\ArgumentMode::REQUIRED',
+            castExpr: $cast,
         );
 
         $expr = $this->proxy->callBuildArgumentExpr($data);
@@ -289,7 +289,7 @@ final class CliRouteParameterReaderTest extends TestCase
         }
 
         self::assertNotNull($castArg);
-        self::assertInstanceOf(ClassConstFetch::class, $castArg->value);
+        self::assertSame($cast, $castArg->value);
     }
 
     // -------------------------------------------------------------------------
