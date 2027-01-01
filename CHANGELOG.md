@@ -1,6 +1,18 @@
 # Release Notes for 26.x
 
-## [Unreleased](https://github.com/valkyrjaio/sindri/compare/v26.10.44...26.x)
+## [Unreleased](https://github.com/valkyrjaio/sindri/compare/v26.10.45...26.x)
+
+## [v26.10.45](https://github.com/valkyrjaio/sindri/compare/v26.10.44...v26.10.45) - 2027-01-01
+
+* [Http] fix: Read every request method attribute of a route by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/503
+* [Http] fix: Read a dynamic route attribute without a placeholder as a static route by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/505
+* [Http] fix: Cache the dynamic routes that a route provider returns by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/504
+* [Handler] fix: Read the handler argument of a route attribute by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/506
+* [Workflow] ci: Update .github workflow refs to v26.32.0 by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/512
+* [Dependency] build: Update composer dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/510
+* [Http] fix: Keep the cast and the default of a route parameter in the cache by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/507
+* [Cli] fix: Keep the cast of a command parameter in the cache by [@MelechMizrachi](https://github.com/MelechMizrachi) in https://github.com/valkyrjaio/sindri-php/pull/514
+* [Dependency] build: Update composer dependencies by [@valkyrja-volundr](https://github.com/valkyrja-volundr)[bot] in https://github.com/valkyrjaio/sindri-php/pull/515
 
 ## [v26.10.44](https://github.com/valkyrjaio/sindri/compare/v26.10.43...v26.10.44) - 2026-12-31
 
