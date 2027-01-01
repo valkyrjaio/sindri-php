@@ -22,25 +22,29 @@ final class SindriProviderCycleExceptionTest extends TestCase
 {
     public function testExtendsSindriInvalidArgumentException(): void
     {
-        self::assertInstanceOf(SindriInvalidArgumentException::class, new SindriProviderCycleException('C', ['A', 'B']));
+        self::assertInstanceOf(SindriInvalidArgumentException::class, new SindriProviderCycleException('C', ['A', 'B'], 'B.php'));
     }
 
     public function testImplementsSindriThrowable(): void
     {
-        self::assertInstanceOf(SindriThrowable::class, new SindriProviderCycleException('C', ['A', 'B']));
+        self::assertInstanceOf(SindriThrowable::class, new SindriProviderCycleException('C', ['A', 'B'], 'B.php'));
     }
 
-    public function testMessageNamesTheProviderAndThePath(): void
+    public function testMessageNamesTheProviderThePathAndTheFile(): void
     {
-        $exception = new SindriProviderCycleException('App\\First\\A', ['App\\First\\A', 'App\\Second\\B']);
+        $exception = new SindriProviderCycleException('App\\First\\A', ['App\\First\\A', 'App\\Second\\B'], '/app/Second/B.php');
 
-        self::assertSame('Component provider `A` names itself through its dependencies: A -> B -> A.', $exception->getMessage());
+        self::assertSame(
+            'Component provider `A` names itself through its dependencies: A -> B -> A. '
+            . 'The provider list in `/app/Second/B.php` closes the cycle.',
+            $exception->getMessage()
+        );
     }
 
     public function testCodeAndPreviousArePreserved(): void
     {
         $previous  = new RuntimeException(__FUNCTION__);
-        $exception = new SindriProviderCycleException('A', [], 3, $previous);
+        $exception = new SindriProviderCycleException('A', [], 'A.php', 3, $previous);
 
         self::assertSame(3, $exception->getCode());
         self::assertSame($previous, $exception->getPrevious());
@@ -50,6 +54,6 @@ final class SindriProviderCycleExceptionTest extends TestCase
     {
         $this->expectException(SindriProviderCycleException::class);
 
-        throw new SindriProviderCycleException('A', ['A']);
+        throw new SindriProviderCycleException('A', ['A'], 'A.php');
     }
 }

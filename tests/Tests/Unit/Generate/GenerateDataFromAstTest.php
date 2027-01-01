@@ -45,6 +45,7 @@ use Sindri\Tests\Fixtures\Http\Provider\MissingPlaceholderRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\UnsupportedRouteProviderFixture as HttpUnsupportedRouteProviderClass;
+use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleEndComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleStartComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestServiceProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestSubComponentProviderFixture;
@@ -148,11 +149,12 @@ final class GenerateDataFromAstTest extends TestCase
 
         $this->expectException(SindriProviderCycleException::class);
         $this->expectExceptionMessage(
-            'Component provider `TestComponentProviderFixture` names itself through its dependencies: '
-            . 'TestComponentProviderFixture -> TestComponentProviderFixture.'
+            'Component provider `TestCycleStartComponentProviderFixture` names itself through its dependencies: '
+            . 'TestCycleStartComponentProviderFixture -> TestCycleEndComponentProviderFixture -> TestCycleStartComponentProviderFixture. '
+            . 'The provider list in `' . $config->dir . '/Provider/Cycle/TestCycleEndComponentProviderFixture.php` closes the cycle.'
         );
 
-        $walker->callWalkProvider(TestComponentProviderFixture::class, $config, [TestComponentProviderFixture::class => true]);
+        $walker->callWalkProvider(TestCycleEndComponentProviderFixture::class, $config, [TestCycleStartComponentProviderFixture::class => true]);
     }
 
     public function testWalkProviderThrowsForACycleBetweenTwoProviders(): void
@@ -163,7 +165,8 @@ final class GenerateDataFromAstTest extends TestCase
         $this->expectException(SindriProviderCycleException::class);
         $this->expectExceptionMessage(
             'Component provider `TestCycleStartComponentProviderFixture` names itself through its dependencies: '
-            . 'TestCycleStartComponentProviderFixture -> TestCycleEndComponentProviderFixture -> TestCycleStartComponentProviderFixture.'
+            . 'TestCycleStartComponentProviderFixture -> TestCycleEndComponentProviderFixture -> TestCycleStartComponentProviderFixture. '
+            . 'The provider list in `' . $config->dir . '/Provider/Cycle/TestCycleEndComponentProviderFixture.php` closes the cycle.'
         );
 
         $walker->callWalkProvider(TestCycleStartComponentProviderFixture::class, $config);
