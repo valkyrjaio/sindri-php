@@ -42,7 +42,6 @@ use Sindri\Tests\Fixtures\Http\Provider\ManualRouteProviderFixture as HttpManual
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\UnsupportedRouteProviderFixture as HttpUnsupportedRouteProviderClass;
-use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleEndComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Cycle\TestCycleStartComponentProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestServiceProviderFixture;
 use Sindri\Tests\Fixtures\Provider\Sub\TestSubComponentProviderFixture;
@@ -137,8 +136,8 @@ final class GenerateDataFromAstTest extends TestCase
 
         $this->expectException(SindriProviderCycleException::class);
         $this->expectExceptionMessage(
-            'Component provider `' . TestComponentProviderFixture::class . '` names itself through its dependencies: '
-            . TestComponentProviderFixture::class . ' -> ' . TestComponentProviderFixture::class . '.'
+            'Component provider `TestComponentProviderFixture` names itself through its dependencies: '
+            . 'TestComponentProviderFixture -> TestComponentProviderFixture.'
         );
 
         $walker->callWalkProvider(TestComponentProviderFixture::class, $config, [TestComponentProviderFixture::class => true]);
@@ -151,7 +150,8 @@ final class GenerateDataFromAstTest extends TestCase
 
         $this->expectException(SindriProviderCycleException::class);
         $this->expectExceptionMessage(
-            TestCycleStartComponentProviderFixture::class . ' -> ' . TestCycleEndComponentProviderFixture::class . ' -> ' . TestCycleStartComponentProviderFixture::class . '.'
+            'Component provider `TestCycleStartComponentProviderFixture` names itself through its dependencies: '
+            . 'TestCycleStartComponentProviderFixture -> TestCycleEndComponentProviderFixture -> TestCycleStartComponentProviderFixture.'
         );
 
         $walker->callWalkProvider(TestCycleStartComponentProviderFixture::class, $config);

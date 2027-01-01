@@ -32,7 +32,7 @@ final class SindriProviderCycleExceptionTest extends TestCase
 
     public function testMessageNamesTheProviderAndThePath(): void
     {
-        $exception = new SindriProviderCycleException('A', ['A', 'B']);
+        $exception = new SindriProviderCycleException('App\\First\\A', ['App\\First\\A', 'App\\Second\\B']);
 
         self::assertSame('Component provider `A` names itself through its dependencies: A -> B -> A.', $exception->getMessage());
     }
