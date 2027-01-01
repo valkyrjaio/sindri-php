@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Sindri\Ast\Abstract;
 
+use PhpParser\Node\Arg;
 use PhpParser\Node\Stmt\ClassMethod;
 use Sindri\Ast\Data\HandlerData;
 
@@ -31,6 +32,31 @@ abstract class RouteAttributeReader extends AstReader
         /** @var class-string $currentClass */
         return $this->getAttributedHandler($method, $useMap, $namespace, $currentClass)
             ?? new HandlerData(class: $currentClass, method: $method->name->toString());
+    }
+
+    /**
+     * Resolve the handler from #[Route\Handler], then from the route attribute's own handler argument,
+     * then from updateHandler().
+     *
+     * @param Arg[]                 $args     The arguments of the route attribute
+     * @param int                   $position The position of its handler argument
+     * @param array<string, string> $useMap
+     */
+    protected function resolveHandler(
+        array $args,
+        int $position,
+        ClassMethod $method,
+        array $useMap,
+        string $namespace,
+        string $currentClass,
+    ): HandlerData {
+        $declared = $this->extractExprValue($this->getAttrArg($args, 'handler', $position), $useMap, $namespace, $currentClass);
+
+        if ($declared instanceof HandlerData && ! $this->getAttributedHandler($method, $useMap, $namespace, $currentClass) instanceof HandlerData) {
+            return $declared;
+        }
+
+        return $this->updateHandler($method, $useMap, $namespace, $currentClass);
     }
 
     /**

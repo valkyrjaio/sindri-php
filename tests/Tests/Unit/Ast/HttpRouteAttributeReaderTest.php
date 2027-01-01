@@ -24,6 +24,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\PrettyPrinter\Standard;
 use Sindri\Ast\HttpRouteAttributeReader;
+use Sindri\Tests\Fixtures\Http\Controller\HandlerArgumentControllerFixture;
 use Sindri\Tests\Fixtures\Http\Controller\RequestMethodControllerFixture;
 use Sindri\Tests\Fixtures\Http\Controller\TestHttpControllerFixture;
 use Sindri\Tests\Fixtures\Http\Middleware\TestHttpMiddlewareFixture;
@@ -517,5 +518,21 @@ final class HttpRouteAttributeReaderTest extends TestCase
 
         // Attribute present but value resolves to '' → loop iterates, inner `if` is false → return ''.
         self::assertSame('', $reader->callExtractClassNamePrefix($class, ['Name' => RouteName::class], 'Test', 'Test\\C'));
+    }
+
+    public function testTheHandlerIsTheOneThatTheFrameworkCollects(): void
+    {
+        /** @var non-empty-string $file */
+        $file   = realpath(__DIR__ . '/../../Fixtures/Http/Controller/HandlerArgumentControllerFixture.php');
+        $result = new HttpRouteAttributeReader()->readFile($file);
+        $routes = new AttributeRouteCollector()->getRoutes(HandlerArgumentControllerFixture::class);
+
+        self::assertCount(4, $routes);
+
+        foreach ($routes as $route) {
+            $handler = $result->routeData[$route->getName()]->handler;
+
+            self::assertSame($route->getHandler(), [$handler->class, $handler->method]);
+        }
     }
 }
