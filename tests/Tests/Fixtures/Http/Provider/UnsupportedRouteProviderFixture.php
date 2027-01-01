@@ -77,9 +77,9 @@ final class UnsupportedRouteProviderFixture implements HttpRouteProviderContract
             ),
             new DynamicRoute(
                 '/manual-dynamic/{id}',
-                'manual.dynamic-unreadable-regex',
+                'manual.dynamic-empty-parameter-regex',
                 '',
-                [new Parameter(name: 'id', regex: TestRouteConstantsFixture::HTTP_NAME . '+')],
+                [new Parameter(name: 'id', regex: '')],
                 [self::class, 'handler'],
             ),
             new DynamicRoute(
