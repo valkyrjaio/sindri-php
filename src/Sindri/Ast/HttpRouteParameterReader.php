@@ -257,14 +257,7 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
             $this->buildNamedArg('regex', $regexExpr),
         ];
 
-        if ($data->castExpr !== null) {
-            $args[] = $this->buildNamedArg('cast', $data->castExpr);
-        } elseif ($data->cast !== null) {
-            $args[] = $this->buildNamedArg('cast', $this->buildEnumCaseExpr($data->cast));
-        } else {
-            $args[] = $this->buildNamedArg('cast', new ConstFetch(new Name('null')));
-        }
-
+        $args[] = $this->buildNamedArg('cast', $data->castExpr ?? new ConstFetch(new Name('null')));
         $args[] = $this->buildNamedArg('isOptional', $this->buildBoolExpr($data->isOptional));
         $args[] = $this->buildNamedArg('shouldCapture', $this->buildBoolExpr($data->shouldCapture));
 
