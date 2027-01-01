@@ -40,13 +40,11 @@ class ScopedConstantInliner extends NodeVisitorAbstract
 
     /**
      * @inheritDoc
-     *
-     * The generated file is another class in another namespace. A constant that only the declaring
-     * class or its namespace can name is replaced by its value.
      */
     #[Override]
     public function leaveNode(Node $node): Expr|null
     {
+        // The generated file is another class in another namespace, so it cannot name each constant.
         if ($node instanceof ConstFetch) {
             return $this->inlineNamespacedConstant($node);
         }

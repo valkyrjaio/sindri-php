@@ -17,7 +17,7 @@ use Valkyrja\Http\Message\Enum\RequestMethod;
 /**
  * A class with a constant of each visibility.
  */
-class ScopedConstantFixture extends ScopedConstantParentFixture
+final class ScopedConstantFixture extends ScopedConstantParentFixture
 {
     public const string VALUE = 'child';
 

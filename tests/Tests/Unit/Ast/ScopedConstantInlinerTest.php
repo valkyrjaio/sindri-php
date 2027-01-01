@@ -44,13 +44,23 @@ final class ScopedConstantInlinerTest extends TestCase
     #[TestWith(["['limit' => LIMIT, 'list' => self::PRIVATE_LIST]", "['limit' => 10, 'list' => ['a', 'b']]"])]
     public function testAConstantThatAnotherClassCannotNameBecomesItsValue(string $expression, string $expected): void
     {
+        self::assertSame("return $expected;", $this->inline($expression, 'Sindri\\Tests\\Fixtures\\Ast'));
+    }
+
+    public function testAConstantInAFileWithNoNamespaceKeepsItsName(): void
+    {
+        self::assertSame('return \\PHP_INT_SIZE;', $this->inline('PHP_INT_SIZE', ''));
+    }
+
+    private function inline(string $expression, string $namespace): string
+    {
         $statements = new ParserFactory()->createForNewestSupportedVersion()->parse("<?php return $expression;");
 
         new NodeTraverser(
-            new RouteExpressionQualifier([], 'Sindri\\Tests\\Fixtures\\Ast', ScopedConstantFixture::class, ''),
+            new RouteExpressionQualifier([], $namespace, ScopedConstantFixture::class, ''),
             new ScopedConstantInliner(ScopedConstantFixture::class),
         )->traverse($statements ?? []);
 
-        self::assertSame("return $expected;", new Standard()->prettyPrint($statements ?? []));
+        return new Standard()->prettyPrint($statements ?? []);
     }
 }
