@@ -32,6 +32,13 @@ final class TestRouteConstantsFixture
     /** @var RequestMethod[] */
     public const array REQUEST_METHODS = [RequestMethod::OPTIONS];
 
+    public const bool FLAG = true;
+
+    public const ParameterContract|null PARAMETER = null;
+
+    /** @var array{non-empty-string} */
+    public const array PARAMETER_ARGUMENTS = ['[0-9]+'];
+
     /** @var ParameterContract[] */
     public const array PARAMETERS = [];
 

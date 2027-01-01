@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Sindri\Generate\Abstract;
 
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -78,6 +80,7 @@ use Valkyrja\Http\Routing\Data\Contract\DynamicRouteContract;
 use Valkyrja\Http\Routing\Data\DynamicRoute;
 use Valkyrja\Http\Routing\Data\Parameter;
 
+use function array_any;
 use function array_keys;
 use function count;
 use function is_a;
@@ -567,9 +570,7 @@ abstract class GenerateDataFromAst
         }
 
         foreach ($value->items as $item) {
-            $parameter = $item?->value;
-
-            if (! $parameter instanceof New_ || $this->getManualRouteClassName($parameter) !== Parameter::class) {
+            if (! $this->isReadableManualRouteParameter($item?->value)) {
                 return null;
             }
         }
@@ -584,6 +585,27 @@ abstract class GenerateDataFromAst
 
         // The reader drops a parameter it cannot read, and the regex is wrong without it.
         return count($parameters) === count($value->items) ? $parameters : null;
+    }
+
+    /**
+     * Determine whether the name and the flags of a manual route parameter are literals.
+     */
+    protected function isReadableManualRouteParameter(Expr|null $parameter): bool
+    {
+        if (! $parameter instanceof New_ || $this->getManualRouteClassName($parameter) !== Parameter::class) {
+            return false;
+        }
+
+        if (array_any($parameter->getArgs(), static fn (Arg $arg): bool => $arg->unpack)) {
+            return false;
+        }
+
+        $isOptional    = $parameter->getArg('isOptional', 3)?->value;
+        $shouldCapture = $parameter->getArg('shouldCapture', 4)?->value;
+
+        return $parameter->getArg('name', 0)?->value instanceof String_
+            && ($isOptional === null || $isOptional instanceof ConstFetch)
+            && ($shouldCapture === null || $shouldCapture instanceof ConstFetch);
     }
 
     /**
