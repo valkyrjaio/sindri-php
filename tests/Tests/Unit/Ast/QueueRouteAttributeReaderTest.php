@@ -17,7 +17,11 @@ use PhpParser\PrettyPrinter\Standard;
 use Sindri\Ast\Data\QueueRouteData;
 use Sindri\Ast\Data\Result\QueueRouteAttributeResult;
 use Sindri\Ast\QueueRouteAttributeReader;
+use Sindri\Tests\Fixtures\Queue\Controller\HandlerArgumentControllerFixture;
 use Sindri\Tests\Unit\Abstract\TestCase;
+use Valkyrja\Attribute\Collector\Collector;
+use Valkyrja\Queue\Routing\Collector\AttributeRouteCollector;
+use Valkyrja\Reflection\Reflector\Reflector;
 
 use function file_put_contents;
 use function realpath;
@@ -181,5 +185,24 @@ final class QueueRouteAttributeReaderTest extends TestCase
         );
 
         self::assertStringNotContainsString('handler:', new Standard()->prettyPrintExpr($expr));
+    }
+
+    public function testTheHandlerIsTheOneThatTheFrameworkCollects(): void
+    {
+        /** @var non-empty-string $file */
+        $file   = realpath(__DIR__ . '/../../Fixtures/Queue/Controller/HandlerArgumentControllerFixture.php');
+        $result = new QueueRouteAttributeReader()->readFile($file);
+        $routes = new AttributeRouteCollector(new Collector(), new Reflector())->getRoutes(HandlerArgumentControllerFixture::class);
+
+        self::assertCount(3, $routes);
+
+        foreach ($routes as $route) {
+            [$class, $method] = $route->getHandler();
+
+            self::assertStringContainsString(
+                "handler: [\\$class::class, '$method']",
+                new Standard()->prettyPrintExpr($result->routes[$route->getName()]),
+            );
+        }
     }
 }

@@ -16,11 +16,16 @@ use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\PrettyPrinter\Standard;
 use Sindri\Ast\CliRouteAttributeReader;
 use Sindri\Ast\Data\CliRouteData;
 use Sindri\Ast\Data\HandlerData;
+use Sindri\Tests\Fixtures\Cli\Controller\HandlerArgumentControllerFixture;
 use Sindri\Tests\Fixtures\Cli\Controller\TestCliControllerFixture;
 use Sindri\Tests\Unit\Abstract\TestCase;
+use Valkyrja\Attribute\Collector\Collector;
+use Valkyrja\Cli\Routing\Collector\AttributeRouteCollector;
+use Valkyrja\Reflection\Reflector\Reflector;
 
 use function file_put_contents;
 use function realpath;
@@ -267,5 +272,24 @@ final class CliRouteAttributeReaderTest extends TestCase
         $result       = $reader->callExtractStringListFromArrayExpr($array);
 
         self::assertSame(['valid'], $result);
+    }
+
+    public function testTheHandlerIsTheOneThatTheFrameworkCollects(): void
+    {
+        /** @var non-empty-string $file */
+        $file   = realpath(__DIR__ . '/../../Fixtures/Cli/Controller/HandlerArgumentControllerFixture.php');
+        $result = new CliRouteAttributeReader()->readFile($file);
+        $routes = new AttributeRouteCollector(new Collector(), new Reflector())->getRoutes(HandlerArgumentControllerFixture::class);
+
+        self::assertCount(3, $routes);
+
+        foreach ($routes as $route) {
+            [$class, $method] = $route->getHandler();
+
+            self::assertStringContainsString(
+                "handler: [\\$class::class, '$method']",
+                new Standard()->prettyPrintExpr($result->routes[$route->getName()]),
+            );
+        }
     }
 }
