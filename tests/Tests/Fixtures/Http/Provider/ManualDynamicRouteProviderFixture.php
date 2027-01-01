@@ -75,6 +75,7 @@ final class ManualDynamicRouteProviderFixture implements HttpRouteProviderContra
                 [self::class, 'handler'],
             ),
             new DynamicRoute('/about', 'about', '', [], [self::class, 'handler']),
+            new DynamicRoute('/terms', 'terms', '/^\/terms$/', [], [self::class, 'handler']),
         ];
     }
 }

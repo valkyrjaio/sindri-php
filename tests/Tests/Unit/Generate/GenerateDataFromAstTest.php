@@ -1159,6 +1159,7 @@ final class GenerateDataFromAstTest extends TestCase
     #[TestWith(['/files/a.txt', RequestMethod::GET, 'files.show', ['name' => 'a']])]
     #[TestWith(['/files/a', RequestMethod::GET, null, null])]
     #[TestWith(['/about', RequestMethod::GET, 'about', []])]
+    #[TestWith(['/terms', RequestMethod::GET, 'terms', []])]
     public function testAManualDynamicRouteMatchesTheSameWithAndWithoutTheCache(
         string $path,
         RequestMethod $requestMethod,
