@@ -31,8 +31,10 @@ final class ParameterCastControllerFixture
     #[Route(name: 'cast', description: 'A command with casts')]
     #[Handler([self::class, 'handle'])]
     #[ArgumentParameter(name: 'count', description: 'A count', cast: new Cast(CastType::int))]
+    #[ArgumentParameter('page', 'A page', new Cast(CastType::int))]
     #[ArgumentParameter(name: 'plain', description: 'No cast')]
     #[OptionParameter(name: 'limit', description: 'A limit', cast: new Cast(CastType::float, convert: false))]
+    #[OptionParameter('ratio', 'A ratio', 'number', new Cast(CastType::float))]
     #[OptionParameter(name: 'quiet', description: 'No cast')]
     public function command(): void
     {
