@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace Sindri\Ast;
 
 use Override;
-use PhpParser\BuilderHelpers;
+use PhpParser\BuilderFactory;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -97,6 +97,6 @@ class ScopedConstantInliner extends NodeVisitorAbstract
     protected function buildValue(mixed $value): Expr
     {
         /** @var array<array-key, mixed>|bool|float|int|string|UnitEnum|null $value */
-        return BuilderHelpers::normalizeValue($value);
+        return new BuilderFactory()->val($value);
     }
 }
