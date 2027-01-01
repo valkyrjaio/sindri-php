@@ -1298,21 +1298,21 @@ final class GenerateDataFromAstTest extends TestCase
             dataNamespace: $namespace . '\\Data',
         );
 
-        $generate(
-            $this->makeWalker(self::createStub(OutputFactoryContract::class)),
-            $config,
-            $this->buildChainableOutputStub(),
-        );
+        try {
+            $generate(
+                $this->makeWalker(self::createStub(OutputFactoryContract::class)),
+                $config,
+                $this->buildChainableOutputStub(),
+            );
 
-        $contents = (string) file_get_contents($tmpDir . '/' . $className . '.php');
+            return (string) file_get_contents($tmpDir . '/' . $className . '.php');
+        } finally {
+            foreach (glob($tmpDir . '/*.php') ?: [] as $f) {
+                @unlink($f);
+            }
 
-        foreach (glob($tmpDir . '/*.php') ?: [] as $f) {
-            @unlink($f);
+            @rmdir($tmpDir);
         }
-
-        @rmdir($tmpDir);
-
-        return $contents;
     }
 
     /**
