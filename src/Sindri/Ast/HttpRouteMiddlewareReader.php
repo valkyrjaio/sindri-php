@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace Sindri\Ast;
 
 use Override;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Stmt\ClassMethod;
 use Sindri\Ast\Abstract\AstReader;
@@ -26,9 +27,22 @@ use Valkyrja\Http\Middleware\Contract\SendingResponseMiddlewareContract;
 use Valkyrja\Http\Middleware\Contract\ThrowableCaughtMiddlewareContract;
 use Valkyrja\Http\Routing\Attribute\Route\Middleware;
 use Valkyrja\Http\Routing\Attribute\Route\RequestMethod;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Any;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Connect;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Delete;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Get;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Head;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Options;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Patch;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Post;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Put;
+use Valkyrja\Http\Routing\Attribute\Route\RequestMethod\Trace;
 use Valkyrja\Http\Routing\Attribute\Route\RequestStruct;
 use Valkyrja\Http\Routing\Attribute\Route\ResponseStruct;
 
+use function array_map;
+use function array_unique;
+use function array_values;
 use function is_a;
 use function is_string;
 
@@ -41,6 +55,30 @@ use function is_string;
  */
 class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddlewareReaderContract
 {
+    /** @var array<class-string, list<RequestMethodEnum>> The request methods that each attribute without an argument adds */
+    protected const array SHORT_ATTRIBUTES = [
+        Any::class     => [
+            RequestMethodEnum::CONNECT,
+            RequestMethodEnum::DELETE,
+            RequestMethodEnum::GET,
+            RequestMethodEnum::HEAD,
+            RequestMethodEnum::OPTIONS,
+            RequestMethodEnum::PATCH,
+            RequestMethodEnum::POST,
+            RequestMethodEnum::PUT,
+            RequestMethodEnum::TRACE,
+        ],
+        Connect::class => [RequestMethodEnum::CONNECT],
+        Delete::class  => [RequestMethodEnum::DELETE],
+        Get::class     => [RequestMethodEnum::GET],
+        Head::class    => [RequestMethodEnum::HEAD],
+        Options::class => [RequestMethodEnum::OPTIONS],
+        Patch::class   => [RequestMethodEnum::PATCH],
+        Post::class    => [RequestMethodEnum::POST],
+        Put::class     => [RequestMethodEnum::PUT],
+        Trace::class   => [RequestMethodEnum::TRACE],
+    ];
+
     #[Override]
     public function extractInlineRequestMethods(
         array $args,
@@ -50,8 +88,12 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
     ): array {
         $requestMethodsExpr = $this->getAttrArg($args, 'requestMethods', 3);
 
+        // An empty list adds no default, so the method attributes alone decide. An absent or unreadable one takes it.
         if (! $requestMethodsExpr instanceof Array_) {
-            return [];
+            return [
+                $this->getRequestMethodCase(RequestMethodEnum::HEAD),
+                $this->getRequestMethodCase(RequestMethodEnum::GET),
+            ];
         }
 
         return $this->extractClassListFromArrayExpr($requestMethodsExpr, $useMap, $namespace, $currentClass);
@@ -65,24 +107,16 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
         string $namespace,
         string $currentClass,
     ): array {
-        foreach ($this->findAttributesOnNode($method, RequestMethod::class, $useMap, $namespace) as $attr) {
-            foreach ($attr->args as $arg) {
-                $value = $this->extractExprValue($arg->value, $useMap, $namespace, $currentClass);
-
-                if (is_string($value) && $value !== '') {
-                    $requestMethods[] = $value;
-                }
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attr) {
+                $requestMethods = [
+                    ...$requestMethods,
+                    ...$this->extractRequestMethods($attr, $useMap, $namespace, $currentClass),
+                ];
             }
         }
 
-        if ($requestMethods === []) {
-            $requestMethods = [
-                RequestMethodEnum::class . '::' . RequestMethodEnum::HEAD->name,
-                RequestMethodEnum::class . '::' . RequestMethodEnum::GET->name,
-            ];
-        }
-
-        return $requestMethods;
+        return array_values(array_unique($requestMethods));
     }
 
     #[Override]
@@ -196,6 +230,46 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
         }
 
         return $args;
+    }
+
+    /**
+     * Extract the request methods that an attribute adds to a route.
+     *
+     * @param array<string, string> $useMap
+     *
+     * @return string[]
+     */
+    protected function extractRequestMethods(
+        Attribute $attr,
+        array $useMap,
+        string $namespace,
+        string $currentClass,
+    ): array {
+        $attributeClass = $this->nameToFqn($attr->name, $useMap, $namespace);
+
+        if ($attributeClass !== RequestMethod::class) {
+            return array_map($this->getRequestMethodCase(...), self::SHORT_ATTRIBUTES[$attributeClass] ?? []);
+        }
+
+        $requestMethods = [];
+
+        foreach ($attr->args as $arg) {
+            $value = $this->extractExprValue($arg->value, $useMap, $namespace, $currentClass);
+
+            if (is_string($value) && $value !== '') {
+                $requestMethods[] = $value;
+            }
+        }
+
+        return $requestMethods;
+    }
+
+    /**
+     * Get the case reference that the generated file names a request method by.
+     */
+    protected function getRequestMethodCase(RequestMethodEnum $requestMethod): string
+    {
+        return RequestMethodEnum::class . '::' . $requestMethod->name;
     }
 
     /**

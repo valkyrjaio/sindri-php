@@ -21,13 +21,18 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\PrettyPrinter\Standard;
 use Sindri\Ast\HttpRouteAttributeReader;
+use Sindri\Tests\Fixtures\Http\Controller\RequestMethodControllerFixture;
 use Sindri\Tests\Fixtures\Http\Controller\TestHttpControllerFixture;
 use Sindri\Tests\Fixtures\Http\Middleware\TestHttpMiddlewareFixture;
 use Sindri\Tests\Unit\Abstract\TestCase;
+use Valkyrja\Http\Message\Enum\RequestMethod;
 use Valkyrja\Http\Routing\Attribute\Route\Name as RouteName;
 use Valkyrja\Http\Routing\Attribute\Route\Path;
+use Valkyrja\Http\Routing\Collector\AttributeRouteCollector;
 
+use function array_map;
 use function file_put_contents;
 use function realpath;
 use function sys_get_temp_dir;
@@ -222,6 +227,42 @@ final class HttpRouteAttributeReaderTest extends TestCase
 
         self::assertNotEmpty($data->requestMethods);
         self::assertContains('Valkyrja\\Http\\Message\\Enum\\RequestMethod::POST', $data->requestMethods);
+    }
+
+    /**
+     * The framework collects the same controller at runtime, and the two agree on each route.
+     */
+    public function testReadFileReadsTheRequestMethodsThatTheFrameworkCollects(): void
+    {
+        /** @var non-empty-string $file */
+        $file = realpath(__DIR__ . '/../../Fixtures/Http/Controller/RequestMethodControllerFixture.php');
+
+        $collected = [];
+        $read      = [];
+
+        foreach (new AttributeRouteCollector()->getRoutes(RequestMethodControllerFixture::class) as $route) {
+            $collected[$route->getName()] = array_map(
+                static fn (RequestMethod $requestMethod): string => RequestMethod::class . '::' . $requestMethod->name,
+                $route->getRequestMethods()
+            );
+        }
+
+        foreach (new HttpRouteAttributeReader()->readFile($file)->routeData as $name => $data) {
+            $read[$name] = $data->requestMethods;
+        }
+
+        self::assertCount(19, $collected);
+        self::assertSame($collected, $read);
+    }
+
+    public function testReadFileWritesAnEmptyListOfRequestMethods(): void
+    {
+        /** @var non-empty-string $file */
+        $file = realpath(__DIR__ . '/../../Fixtures/Http/Controller/RequestMethodControllerFixture.php');
+
+        $routes = new HttpRouteAttributeReader()->readFile($file)->routes;
+
+        self::assertStringContainsString('requestMethods: []', new Standard()->prettyPrintExpr($routes['optionEmptyAlone']));
     }
 
     // -----------------------------------------------------------------------

@@ -302,9 +302,8 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
             $args[] = $this->buildNamedArg('handler', $this->buildHandlerExpr($data->handler));
         }
 
-        if ($data->requestMethods !== []) {
-            $args[] = $this->buildNamedArg('requestMethods', $this->buildEnumCaseArrayExpr($data->requestMethods));
-        }
+        // The route data takes a default when the argument is absent, so an empty list is written too.
+        $args[] = $this->buildNamedArg('requestMethods', $this->buildEnumCaseArrayExpr($data->requestMethods));
 
         array_push($args, ...$this->middlewareReader->buildRouteMiddlewareArgs($data));
         array_push($args, ...$this->middlewareReader->buildRouteStructArgs($data));
