@@ -25,6 +25,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\MagicConst;
 use PhpParser\NodeVisitorAbstract;
 use ReflectionClassConstant;
+use ReflectionException;
 use Sindri\Ast\Throwable\Exception\AstMagicConstantException;
 use UnitEnum;
 
@@ -104,7 +105,12 @@ class ScopedConstantInliner extends NodeVisitorAbstract
             return $isParent ? $this->buildValue($class) : null;
         }
 
-        $constant = new ReflectionClassConstant($class, $name->toString());
+        try {
+            $constant = new ReflectionClassConstant($class, $name->toString());
+        } catch (ReflectionException) {
+            // Only the application can load the class, so the generated file names the constant.
+            return null;
+        }
 
         if ($constant->isPublic() && ! $isParent) {
             return null;

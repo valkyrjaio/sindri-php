@@ -39,6 +39,8 @@ final class ScopedConstantInlinerTest extends TestCase
     #[TestWith(['parent::VALUE', "'parent'"])]
     #[TestWith(['self::VALUE', '\\Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantFixture::VALUE'])]
     #[TestWith(['self::class', '\\Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantFixture::class'])]
+    #[TestWith(['NotLoaded::VALUE', '\\Sindri\\Tests\\Fixtures\\Ast\\NotLoaded::VALUE'])]
+    #[TestWith(['self::MISSING', '\\Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantFixture::MISSING'])]
     #[TestWith(['parent::class', "'Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantParentFixture'"])]
     #[TestWith(['LIMIT', '10'])]
     #[TestWith(['NOT_LOADED', '\\defined(\'Sindri\\Tests\\Fixtures\\Ast\\NOT_LOADED\') ? \\Sindri\\Tests\\Fixtures\\Ast\\NOT_LOADED : \\NOT_LOADED'])]
