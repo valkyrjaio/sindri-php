@@ -39,9 +39,11 @@ use Sindri\Tests\Fixtures\Event\Provider\TestListenerProviderFixture;
 use Sindri\Tests\Fixtures\Event\Provider\TestMissingListenerProviderFixture;
 use Sindri\Tests\Fixtures\Grpc\Provider\TestGrpcRouteProviderFixture;
 use Sindri\Tests\Fixtures\Grpc\Provider\TestMissingControllerProviderFixture as GrpcTestMissingControllerProviderClass;
+use Sindri\Tests\Fixtures\Http\Controller\ParameterValueControllerFixture;
 use Sindri\Tests\Fixtures\Http\Provider\ManualDynamicRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\ManualRouteProviderFixture as HttpManualRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\MissingPlaceholderRouteProviderFixture;
+use Sindri\Tests\Fixtures\Http\Provider\ParameterValueRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\UnsupportedRouteProviderFixture as HttpUnsupportedRouteProviderClass;
@@ -63,12 +65,16 @@ use Valkyrja\Cli\Routing\Data\Contract\RouteContract;
 use Valkyrja\Container\Manager\Container;
 use Valkyrja\Http\Message\Enum\RequestMethod;
 use Valkyrja\Http\Routing\Collection\RouteCollection;
+use Valkyrja\Http\Routing\Collector\AttributeRouteCollector;
 use Valkyrja\Http\Routing\Data\Contract\DynamicRouteContract;
+use Valkyrja\Http\Routing\Data\Contract\ParameterContract;
 use Valkyrja\Http\Routing\Data\Route;
 use Valkyrja\Http\Routing\Matcher\Matcher;
 use Valkyrja\Http\Routing\Processor\Processor;
 use Valkyrja\Http\Routing\Throwable\Exception\HttpRoutingInvalidRoutePathException;
 
+use function array_map;
+use function array_values;
 use function file_get_contents;
 use function file_put_contents;
 use function glob;
@@ -1076,6 +1082,36 @@ final class GenerateDataFromAstTest extends TestCase
         $this->assertParsesAsPhp($contents);
     }
 
+    public function testACachedAttributeParameterKeepsItsCastAndItsDefault(): void
+    {
+        $contents = $this->generateHttpDataContents([ParameterValueRouteProviderFixture::class]);
+        $file     = sys_get_temp_dir() . '/' . uniqid('sindri-', true) . '.php';
+        $class    = uniqid('CachedHttpRoutingData');
+
+        file_put_contents($file, str_replace('class AppHttpRoutingData', "class $class", $contents));
+
+        require_once $file;
+
+        unlink($file);
+
+        $cached = new RouteCollection();
+        $cached->setFromData(new ('Sindri\\Tests\\Fixtures\\Http\\Data\\' . $class)());
+
+        $routes = new AttributeRouteCollector()->getRoutes(ParameterValueControllerFixture::class);
+
+        self::assertCount(5, $routes);
+
+        foreach ($routes as $route) {
+            self::assertInstanceOf(DynamicRouteContract::class, $route);
+
+            $cachedRoute = $cached->getByName($route->getName());
+
+            self::assertInstanceOf(DynamicRouteContract::class, $cachedRoute);
+            self::assertSame($route->getRegex(), $cachedRoute->getRegex());
+            self::assertSame($this->describeParameters($route), $this->describeParameters($cachedRoute));
+        }
+    }
+
     public function testGenerateHttpDataSkipsAManualBuilderChainRoute(): void
     {
         // An HTTP route's path, name and request methods each have a builder that changes them,
@@ -1278,6 +1314,24 @@ final class GenerateDataFromAstTest extends TestCase
             'Sindri\\Tests\\Fixtures\\Http',
             $httpDir,
             static fn (object $walker, ConfigResult $config, OutputContract $output): OutputContract => $walker->callGenerateHttpData($httpRouteProviders, $config, $output),
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function describeParameters(DynamicRouteContract $route): array
+    {
+        return array_map(
+            static fn (ParameterContract $parameter): array => [
+                'name'          => $parameter->getName(),
+                'regex'         => $parameter->getRegex(),
+                'cast'          => $parameter->hasCast() ? $parameter->getCast()->jsonSerialize() : null,
+                'isOptional'    => $parameter->isOptional(),
+                'shouldCapture' => $parameter->shouldCapture(),
+                'default'       => $parameter->getDefault(),
+            ],
+            array_values($route->getParameters()),
         );
     }
 
