@@ -138,7 +138,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
 
         foreach ($class->getMethods() as $method) {
             foreach ($this->findAttributesOnNode($method, Route::class, $useMap, $namespace) as $attr) {
-                $data = $this->buildRouteData($attr->args, $method, $useMap, $namespace, $currentClass, $classPathPrefix, $classNamePrefix, false);
+                $data = $this->buildRouteData($attr->args, $method, $useMap, $namespace, $currentClass, $classPathPrefix, $classNamePrefix);
 
                 if ($data !== null) {
                     $routes[$data->name]    = $this->buildRouteExpr($data);
@@ -147,7 +147,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
             }
 
             foreach ($this->findAttributesOnNode($method, DynamicRoute::class, $useMap, $namespace) as $attr) {
-                $data = $this->buildRouteData($attr->args, $method, $useMap, $namespace, $currentClass, $classPathPrefix, $classNamePrefix, true);
+                $data = $this->buildRouteData($attr->args, $method, $useMap, $namespace, $currentClass, $classPathPrefix, $classNamePrefix);
 
                 if ($data !== null) {
                     $routes[$data->name]    = $this->buildRouteExpr($data);
@@ -173,7 +173,6 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
         string $currentClass,
         string $classPathPrefix,
         string $classNamePrefix,
-        bool $isDynamic,
     ): HttpRouteData|null {
         $path = $this->extractStringArg($args, 'path', 0, $useMap, $namespace, $currentClass);
         $name = $this->extractStringArg($args, 'name', 1, $useMap, $namespace, $currentClass);
@@ -185,8 +184,8 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
         $path = $this->updatePath($path, $classPathPrefix, $method, $useMap, $namespace, $currentClass);
         $name = $this->updateName($name, $classNamePrefix, $method, $useMap, $namespace, $currentClass);
 
-        // Mirror RouteFactory::fromRoute(): any path containing '{' is dynamic
-        $isDynamic = $isDynamic || str_contains($path, '{');
+        // The path alone decides, whichever attribute declares it
+        $isDynamic = str_contains($path, '{');
 
         $requestMethods = $this->middlewareReader->updateRequestMethods(
             $this->middlewareReader->extractInlineRequestMethods($args, $useMap, $namespace, $currentClass),
@@ -294,7 +293,7 @@ class HttpRouteAttributeReader extends RouteAttributeReader implements HttpRoute
             $this->buildNamedArg('name', $this->buildEnumCaseExpr($data->name)),
         ];
 
-        if ($data->isDynamic && $data->parameters !== []) {
+        if ($data->isDynamic) {
             $args[] = $this->buildNamedArg('parameters', $this->parameterReader->buildParameterListExpr($data->parameters));
         }
 
