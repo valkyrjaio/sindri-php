@@ -231,9 +231,10 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
             return null;
         }
 
+        /** @var class-string $currentClass */
         $traverser = new NodeTraverser(
             new RouteExpressionQualifier($useMap, $namespace, $currentClass, ''),
-            new NonPublicConstantInliner(),
+            new ScopedConstantInliner($currentClass),
         );
 
         /** @var array{Expr} $nodes */
