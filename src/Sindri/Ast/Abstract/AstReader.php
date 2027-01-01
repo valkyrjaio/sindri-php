@@ -40,8 +40,8 @@ use PhpParser\Node\UseItem;
 use PhpParser\NodeTraverser;
 use PhpParser\ParserFactory;
 use Sindri\Ast\Data\HandlerData;
-use Sindri\Ast\ScopedConstantInliner;
 use Sindri\Ast\RouteExpressionQualifier;
+use Sindri\Ast\ScopedConstantInliner;
 use Sindri\Ast\Throwable\Exception\AstFileReadException;
 
 use function count;
