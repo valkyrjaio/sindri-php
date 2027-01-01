@@ -16,6 +16,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
@@ -31,6 +32,7 @@ use Valkyrja\Http\Message\Enum\RequestMethod;
 use Valkyrja\Http\Routing\Attribute\Route\Name as RouteName;
 use Valkyrja\Http\Routing\Attribute\Route\Path;
 use Valkyrja\Http\Routing\Collector\AttributeRouteCollector;
+use Valkyrja\Http\Routing\Data\Route;
 
 use function array_map;
 use function file_put_contents;
@@ -103,6 +105,17 @@ final class HttpRouteAttributeReaderTest extends TestCase
         self::assertArrayHasKey('test.dynamic', $result->routeData);
         self::assertSame('/test/{id}', $result->routeData['test.dynamic']->path);
         self::assertTrue($result->routeData['test.dynamic']->isDynamic);
+    }
+
+    public function testADynamicRouteAttributeWithoutAPlaceholderIsAStaticRoute(): void
+    {
+        $result = new HttpRouteAttributeReader()->readFile(self::$fixtureFile);
+        $route  = $result->routes['test.dynamic-without-placeholder'];
+
+        self::assertFalse($result->routeData['test.dynamic-without-placeholder']->isDynamic);
+        self::assertInstanceOf(New_::class, $route);
+        self::assertInstanceOf(Name::class, $route->class);
+        self::assertSame(Route::class, $route->class->toString());
     }
 
     public function testReadFileExtractsDynamicRouteParameters(): void

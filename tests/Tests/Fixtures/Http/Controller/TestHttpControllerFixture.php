@@ -28,4 +28,9 @@ final class TestHttpControllerFixture
     public function dynamicAction(): void
     {
     }
+
+    #[DynamicRoute(path: '/about', name: 'test.dynamic-without-placeholder', parameters: [])]
+    public function dynamicWithoutPlaceholderAction(): void
+    {
+    }
 }
