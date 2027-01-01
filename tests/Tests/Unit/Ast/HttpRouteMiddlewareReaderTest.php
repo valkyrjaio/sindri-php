@@ -45,40 +45,27 @@ final class HttpRouteMiddlewareReaderTest extends TestCase
     // extractInlineRequestMethods
     // -------------------------------------------------------------------------
 
-    public function testExtractInlineRequestMethodsReturnsEmptyForNonArrayArg(): void
+    public function testExtractInlineRequestMethodsReturnsTheDefaultForNonArrayArg(): void
     {
         $args = [new Arg(value: new String_('not-an-array'), name: new Identifier('requestMethods'))];
 
         $result = $this->reader->extractInlineRequestMethods($args, [], 'Test', 'Test\\TestClass');
 
-        self::assertSame([], $result);
+        self::assertSame([RequestMethod::class . '::HEAD', RequestMethod::class . '::GET'], $result);
     }
 
-    public function testExtractInlineRequestMethodsReturnsEmptyWhenArgAbsent(): void
+    public function testExtractInlineRequestMethodsReturnsTheDefaultWhenArgAbsent(): void
     {
         $result = $this->reader->extractInlineRequestMethods([], [], 'Test', 'Test\\TestClass');
 
-        self::assertSame([], $result);
+        self::assertSame([RequestMethod::class . '::HEAD', RequestMethod::class . '::GET'], $result);
     }
 
     // -------------------------------------------------------------------------
     // updateRequestMethods
     // -------------------------------------------------------------------------
 
-    public function testUpdateRequestMethodsDefaultsToHeadAndGetWhenEmpty(): void
-    {
-        $method         = new ClassMethod(new Identifier('test'));
-        $method->stmts  = [];
-        $method->params = [];
-
-        $result = $this->reader->updateRequestMethods([], $method, [], 'Test', 'Test\\TestClass');
-
-        self::assertCount(2, $result);
-        self::assertStringContainsString('HEAD', $result[0]);
-        self::assertStringContainsString('GET', $result[1]);
-    }
-
-    public function testUpdateRequestMethodsPreservesProvidedMethodsAndSkipsDefault(): void
+    public function testUpdateRequestMethodsPreservesProvidedMethods(): void
     {
         $method         = new ClassMethod(new Identifier('test'));
         $method->stmts  = [];
@@ -246,14 +233,7 @@ final class HttpRouteMiddlewareReaderTest extends TestCase
 
         $result = $this->reader->updateRequestMethods([], $method, [], 'Test', 'Test\\TestClass');
 
-        self::assertSame(
-            [
-                RequestMethod::class . '::HEAD',
-                RequestMethod::class . '::GET',
-                RequestMethod::class . '::POST',
-            ],
-            $result
-        );
+        self::assertSame([RequestMethod::class . '::POST'], $result);
     }
 
     public function testUpdateRequestMethodsIgnoresAnArgumentThatIsNotARequestMethod(): void

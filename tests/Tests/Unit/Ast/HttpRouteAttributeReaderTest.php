@@ -250,7 +250,7 @@ final class HttpRouteAttributeReaderTest extends TestCase
             $read[$name] = $data->requestMethods;
         }
 
-        self::assertCount(17, $collected);
+        self::assertCount(18, $collected);
         self::assertSame($collected, $read);
     }
 

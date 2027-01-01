@@ -23,7 +23,7 @@ use Sindri\Ast\Data\HttpRouteData;
 interface HttpRouteMiddlewareReaderContract
 {
     /**
-     * Extract the inline requestMethods array from a #[Route] attribute (positional arg 3).
+     * Extract the inline requestMethods array from a #[Route] attribute (positional arg 3), or its default.
      *
      * @param Arg[]                 $args
      * @param array<string, string> $useMap
