@@ -18,6 +18,7 @@ use PhpParser\PrettyPrinter\Standard;
 use PHPUnit\Framework\Attributes\TestWith;
 use Sindri\Ast\RouteExpressionQualifier;
 use Sindri\Ast\ScopedConstantInliner;
+use Sindri\Ast\Throwable\Exception\AstMagicConstantException;
 use Sindri\Tests\Fixtures\Ast\ScopedConstantFixture;
 use Sindri\Tests\Unit\Abstract\TestCase;
 
@@ -38,7 +39,9 @@ final class ScopedConstantInlinerTest extends TestCase
     #[TestWith(['parent::VALUE', "'parent'"])]
     #[TestWith(['self::VALUE', '\\Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantFixture::VALUE'])]
     #[TestWith(['self::class', '\\Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantFixture::class'])]
+    #[TestWith(['parent::class', "'Sindri\\Tests\\Fixtures\\Ast\\ScopedConstantParentFixture'"])]
     #[TestWith(['LIMIT', '10'])]
+    #[TestWith(['NOT_LOADED', '\\Sindri\\Tests\\Fixtures\\Ast\\NOT_LOADED'])]
     #[TestWith(['PHP_INT_SIZE', 'PHP_INT_SIZE'])]
     #[TestWith(['true', 'true'])]
     #[TestWith(["['limit' => LIMIT, 'list' => self::PRIVATE_LIST]", "['limit' => 10, 'list' => ['a', 'b']]"])]
@@ -50,6 +53,14 @@ final class ScopedConstantInlinerTest extends TestCase
     public function testAConstantInAFileWithNoNamespaceKeepsItsName(): void
     {
         self::assertSame('return \\PHP_INT_SIZE;', $this->inline('PHP_INT_SIZE', ''));
+    }
+
+    public function testAMagicConstantStopsTheGeneration(): void
+    {
+        $this->expectException(AstMagicConstantException::class);
+        $this->expectExceptionMessage('The cached data of ' . ScopedConstantFixture::class . ' cannot hold __CLASS__');
+
+        $this->inline('[__CLASS__]', 'Sindri\\Tests\\Fixtures\\Ast');
     }
 
     private function inline(string $expression, string $namespace): string

@@ -20,8 +20,11 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Scalar\MagicConst;
 use PhpParser\NodeVisitorAbstract;
 use ReflectionClassConstant;
+use Sindri\Ast\Throwable\Exception\AstMagicConstantException;
 use UnitEnum;
 
 use function constant;
@@ -53,6 +56,10 @@ class ScopedConstantInliner extends NodeVisitorAbstract
             return $this->inlineClassConstant($node->class, $node->name);
         }
 
+        if ($node instanceof MagicConst) {
+            throw new AstMagicConstantException("The cached data of $this->class cannot hold {$node->getName()}");
+        }
+
         return null;
     }
 
@@ -63,11 +70,16 @@ class ScopedConstantInliner extends NodeVisitorAbstract
     {
         $name = $node->name->getAttribute('namespacedName');
 
-        if (! $name instanceof Name || ! defined($name->toString())) {
+        if (! $name instanceof Name) {
             return null;
         }
 
-        return $this->buildValue(constant($name->toString()));
+        if (defined($name->toString())) {
+            return $this->buildValue(constant($name->toString()));
+        }
+
+        // The application can declare the constant in a file that Sindri does not load.
+        return defined($node->name->toString()) ? null : new ConstFetch(new FullyQualified($name));
     }
 
     /**
@@ -75,13 +87,14 @@ class ScopedConstantInliner extends NodeVisitorAbstract
      */
     protected function inlineClassConstant(Name $className, Identifier $name): Expr|null
     {
-        if ($name->toString() === 'class') {
-            return null;
-        }
-
         $isParent = $className->toLowerString() === 'parent';
         /** @var class-string $class */
         $class    = $isParent ? get_parent_class($this->class) : $className->toString();
+
+        if ($name->toString() === 'class') {
+            return $isParent ? $this->buildValue($class) : null;
+        }
+
         $constant = new ReflectionClassConstant($class, $name->toString());
 
         if ($constant->isPublic() && ! $isParent) {
