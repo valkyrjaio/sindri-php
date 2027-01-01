@@ -50,15 +50,9 @@ abstract class RouteAttributeReader extends AstReader
         string $namespace,
         string $currentClass,
     ): HandlerData {
-        $attributed = $this->getAttributedHandler($method, $useMap, $namespace, $currentClass);
-
-        if ($attributed instanceof HandlerData) {
-            return $attributed;
-        }
-
         $declared = $this->extractExprValue($this->getAttrArg($args, 'handler', $position), $useMap, $namespace, $currentClass);
 
-        if ($declared instanceof HandlerData) {
+        if ($declared instanceof HandlerData && ! $this->getAttributedHandler($method, $useMap, $namespace, $currentClass) instanceof HandlerData) {
             return $declared;
         }
 
