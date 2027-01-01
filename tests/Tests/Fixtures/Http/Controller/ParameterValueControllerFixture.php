@@ -31,6 +31,10 @@ final class ParameterValueControllerFixture
 {
     public const string DEFAULT_SORT = 'name';
 
+    private const int PRIVATE_PAGE = 2;
+
+    private const array PRIVATE_SORTS = ['name', 'date'];
+
     public static function handle(ContainerContract $container, RouteContract $route): ResponseContract
     {
         return new Response();
@@ -50,6 +54,20 @@ final class ParameterValueControllerFixture
     #[Parameter('sort', '[a-z]+', null, true, true, self::DEFAULT_SORT)]
     #[Handler([self::class, 'handle'])]
     public function users(): void
+    {
+    }
+
+    #[Route(path: '/private/{page?}', name: 'private')]
+    #[Parameter(name: 'page', regex: '[0-9]+', isOptional: true, default: self::PRIVATE_PAGE)]
+    #[Handler([self::class, 'handle'])]
+    public function privateConstant(): void
+    {
+    }
+
+    #[Route(path: '/nested/{page?}', name: 'nested')]
+    #[Parameter(name: 'page', regex: '[0-9]+', isOptional: true, default: ['page' => self::PRIVATE_PAGE, 'sorts' => self::PRIVATE_SORTS, 'type' => RequestMethod::class])]
+    #[Handler([self::class, 'handle'])]
+    public function nestedConstant(): void
     {
     }
 

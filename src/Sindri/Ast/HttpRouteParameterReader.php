@@ -212,7 +212,7 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
     }
 
     /**
-     * Get an argument's expression with each class name fully qualified, or null when it is absent.
+     * Get an argument's expression in a form that another class can evaluate, or null when it is absent.
      *
      * @param Arg[]                 $args
      * @param array<string, string> $useMap
@@ -231,9 +231,15 @@ class HttpRouteParameterReader extends AstReader implements HttpRouteParameterRe
             return null;
         }
 
-        new NodeTraverser(new RouteExpressionQualifier($useMap, $namespace, $currentClass, ''))->traverse([$expr]);
+        $traverser = new NodeTraverser(
+            new RouteExpressionQualifier($useMap, $namespace, $currentClass, ''),
+            new NonPublicConstantInliner(),
+        );
 
-        return $expr;
+        /** @var array{Expr} $nodes */
+        $nodes = $traverser->traverse([$expr]);
+
+        return $nodes[0];
     }
 
     /**

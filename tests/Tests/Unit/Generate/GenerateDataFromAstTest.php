@@ -43,7 +43,7 @@ use Sindri\Tests\Fixtures\Http\Controller\ParameterValueControllerFixture;
 use Sindri\Tests\Fixtures\Http\Provider\ManualDynamicRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\ManualRouteProviderFixture as HttpManualRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\MissingPlaceholderRouteProviderFixture;
-use Sindri\Tests\Fixtures\Http\Provider\ParameterValueRouteProviderFixture as HttpParameterValueRouteProviderClass;
+use Sindri\Tests\Fixtures\Http\Provider\ParameterValueRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\UnsupportedRouteProviderFixture as HttpUnsupportedRouteProviderClass;
@@ -1081,13 +1081,13 @@ final class GenerateDataFromAstTest extends TestCase
 
     public function testACachedAttributeParameterKeepsItsCastAndItsDefault(): void
     {
-        $contents = $this->generateHttpDataContents([HttpParameterValueRouteProviderClass::class]);
+        $contents = $this->generateHttpDataContents([ParameterValueRouteProviderFixture::class]);
         $file     = sys_get_temp_dir() . '/' . uniqid('sindri-', true) . '.php';
         $class    = uniqid('CachedHttpRoutingData');
 
         file_put_contents($file, str_replace('class AppHttpRoutingData', "class $class", $contents));
 
-        require $file;
+        require_once $file;
 
         unlink($file);
 
@@ -1096,7 +1096,7 @@ final class GenerateDataFromAstTest extends TestCase
 
         $routes = new AttributeRouteCollector()->getRoutes(ParameterValueControllerFixture::class);
 
-        self::assertCount(3, $routes);
+        self::assertCount(5, $routes);
 
         foreach ($routes as $route) {
             self::assertInstanceOf(DynamicRouteContract::class, $route);
