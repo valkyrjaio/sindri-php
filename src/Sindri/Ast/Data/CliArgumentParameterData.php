@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Sindri\Ast\Data;
 
+use PhpParser\Node\Expr;
 use Sindri\Ast\Data\Contract\CliArgumentParameterDataContract;
 
 /**
@@ -29,6 +30,7 @@ readonly class CliArgumentParameterData implements CliArgumentParameterDataContr
      * @param string|null $cast        "FQN::CASE" of the Cast value, or null
      * @param string      $mode        "FQN::CASE" of the ArgumentMode enum value
      * @param string      $valueMode   "FQN::CASE" of the ArgumentValueMode enum value
+     * @param Expr|null   $castExpr    The Cast construction, which takes precedence over $cast, or null
      */
     public function __construct(
         public string $name,
@@ -36,6 +38,7 @@ readonly class CliArgumentParameterData implements CliArgumentParameterDataContr
         public string|null $cast = null,
         public string $mode = 'Valkyrja\\Cli\\Routing\\Enum\\ArgumentMode::OPTIONAL',
         public string $valueMode = 'Valkyrja\\Cli\\Routing\\Enum\\ArgumentValueMode::DEFAULT',
+        public Expr|null $castExpr = null,
     ) {
     }
 }

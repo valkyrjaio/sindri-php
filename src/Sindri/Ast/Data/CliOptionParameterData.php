@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Sindri\Ast\Data;
 
+use PhpParser\Node\Expr;
 use Sindri\Ast\Data\Contract\CliOptionParameterDataContract;
 
 /**
@@ -32,6 +33,7 @@ readonly class CliOptionParameterData implements CliOptionParameterDataContract
      * @param string[]    $validValues      Allowed values
      * @param string      $mode             "FQN::CASE" of the OptionMode enum value
      * @param string      $valueMode        "FQN::CASE" of the OptionValueMode enum value
+     * @param Expr|null   $castExpr         The Cast construction, which takes precedence over $cast, or null
      */
     public function __construct(
         public string $name,
@@ -43,6 +45,7 @@ readonly class CliOptionParameterData implements CliOptionParameterDataContract
         public array $validValues = [],
         public string $mode = 'Valkyrja\\Cli\\Routing\\Enum\\OptionMode::OPTIONAL',
         public string $valueMode = 'Valkyrja\\Cli\\Routing\\Enum\\OptionValueMode::DEFAULT',
+        public Expr|null $castExpr = null,
     ) {
     }
 }

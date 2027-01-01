@@ -37,8 +37,11 @@ use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
+use PhpParser\NodeTraverser;
 use PhpParser\ParserFactory;
 use Sindri\Ast\Data\HandlerData;
+use Sindri\Ast\ScopedConstantInliner;
+use Sindri\Ast\RouteExpressionQualifier;
 use Sindri\Ast\Throwable\Exception\AstFileReadException;
 
 use function count;
@@ -444,6 +447,38 @@ abstract class AstReader
         }
 
         return $positional->value;
+    }
+
+    /**
+     * Get an argument's expression in a form that another class can evaluate, or null when it is absent.
+     *
+     * @param Arg[]                 $args
+     * @param array<string, string> $useMap
+     */
+    protected function qualifyArg(
+        array $args,
+        string $name,
+        int $position,
+        array $useMap,
+        string $namespace,
+        string $currentClass,
+    ): Expr|null {
+        $expr = $this->getAttrArg($args, $name, $position);
+
+        if (! $expr instanceof Expr) {
+            return null;
+        }
+
+        /** @var class-string $currentClass */
+        $traverser = new NodeTraverser(
+            new RouteExpressionQualifier($useMap, $namespace, $currentClass, ''),
+            new ScopedConstantInliner($currentClass),
+        );
+
+        /** @var array{Expr} $nodes */
+        $nodes = $traverser->traverse([$expr]);
+
+        return $nodes[0];
     }
 
     /**
