@@ -13,8 +13,10 @@ declare(strict_types=1);
 namespace Sindri\Ast;
 
 use Override;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Stmt\ClassMethod;
+use ReflectionClass;
 use Sindri\Ast\Abstract\AstReader;
 use Sindri\Ast\Contract\HttpRouteMiddlewareReaderContract;
 use Sindri\Ast\Data\HttpRouteData;
@@ -29,8 +31,11 @@ use Valkyrja\Http\Routing\Attribute\Route\RequestMethod;
 use Valkyrja\Http\Routing\Attribute\Route\RequestStruct;
 use Valkyrja\Http\Routing\Attribute\Route\ResponseStruct;
 
+use function array_unique;
+use function array_values;
 use function is_a;
 use function is_string;
+use function is_subclass_of;
 
 /**
  * Reads middleware, request methods, and struct attributes for HTTP routes, and builds
@@ -65,16 +70,6 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
         string $namespace,
         string $currentClass,
     ): array {
-        foreach ($this->findAttributesOnNode($method, RequestMethod::class, $useMap, $namespace) as $attr) {
-            foreach ($attr->args as $arg) {
-                $value = $this->extractExprValue($arg->value, $useMap, $namespace, $currentClass);
-
-                if (is_string($value) && $value !== '') {
-                    $requestMethods[] = $value;
-                }
-            }
-        }
-
         if ($requestMethods === []) {
             $requestMethods = [
                 RequestMethodEnum::class . '::' . RequestMethodEnum::HEAD->name,
@@ -82,7 +77,16 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
             ];
         }
 
-        return $requestMethods;
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attr) {
+                $requestMethods = [
+                    ...$requestMethods,
+                    ...$this->extractRequestMethods($attr, $useMap, $namespace, $currentClass),
+                ];
+            }
+        }
+
+        return array_values(array_unique($requestMethods));
     }
 
     #[Override]
@@ -196,6 +200,46 @@ class HttpRouteMiddlewareReader extends AstReader implements HttpRouteMiddleware
         }
 
         return $args;
+    }
+
+    /**
+     * Extract the request methods that an attribute adds to a route.
+     *
+     * @param array<string, string> $useMap
+     *
+     * @return string[]
+     */
+    protected function extractRequestMethods(
+        Attribute $attr,
+        array $useMap,
+        string $namespace,
+        string $currentClass,
+    ): array {
+        $attributeClass = $this->nameToFqn($attr->name, $useMap, $namespace);
+        $requestMethods = [];
+
+        // A shorthand names its methods in its own constructor, so only an instance holds them
+        if (is_subclass_of($attributeClass, RequestMethod::class)) {
+            foreach (new ReflectionClass($attributeClass)->newInstance()->requestMethods as $requestMethod) {
+                $requestMethods[] = RequestMethodEnum::class . '::' . $requestMethod->name;
+            }
+
+            return $requestMethods;
+        }
+
+        if ($attributeClass !== RequestMethod::class) {
+            return [];
+        }
+
+        foreach ($attr->args as $arg) {
+            $value = $this->extractExprValue($arg->value, $useMap, $namespace, $currentClass);
+
+            if (is_string($value) && $value !== '') {
+                $requestMethods[] = $value;
+            }
+        }
+
+        return $requestMethods;
     }
 
     /**

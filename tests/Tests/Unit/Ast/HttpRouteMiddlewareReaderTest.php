@@ -246,8 +246,23 @@ final class HttpRouteMiddlewareReaderTest extends TestCase
 
         $result = $this->reader->updateRequestMethods([], $method, [], 'Test', 'Test\\TestClass');
 
-        self::assertCount(1, $result);
-        self::assertStringContainsString('POST', $result[0]);
+        self::assertSame(
+            [
+                RequestMethod::class . '::HEAD',
+                RequestMethod::class . '::GET',
+                RequestMethod::class . '::POST',
+            ],
+            $result
+        );
+    }
+
+    public function testUpdateRequestMethodsIgnoresAnArgumentThatIsNotARequestMethod(): void
+    {
+        $method = $this->methodWithAttribute(RequestMethodAttribute::class, [new Arg(new String_(''))]);
+
+        $result = $this->reader->updateRequestMethods(['Test::POST'], $method, [], 'Test', 'Test\\TestClass');
+
+        self::assertSame(['Test::POST'], $result);
     }
 
     // -------------------------------------------------------------------------
