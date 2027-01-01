@@ -160,6 +160,12 @@ final class RequestMethodControllerFixture
     {
     }
 
+    #[Route(path: '/optionEmptyAlone', name: 'optionEmptyAlone', requestMethods: [])]
+    #[Handler([self::class, 'handle'])]
+    public function optionEmptyAlone(): void
+    {
+    }
+
     #[DynamicRoute(path: '/dynamic/{id}', name: 'dynamic', parameters: [new Parameter(name: 'id', regex: '[0-9]+')])]
     #[Handler([self::class, 'handle'])]
     #[Post]
