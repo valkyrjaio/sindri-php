@@ -18,6 +18,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
@@ -78,8 +79,16 @@ class ScopedConstantInliner extends NodeVisitorAbstract
             return $this->buildValue(constant($name->toString()));
         }
 
-        // The application can declare the constant in a file that Sindri does not load.
-        return defined($node->name->toString()) ? null : new ConstFetch(new FullyQualified($name));
+        if (defined($node->name->toString())) {
+            return null;
+        }
+
+        // Only the application loads the constant, so the generated file looks it up as PHP does.
+        return new Ternary(
+            new BuilderFactory()->funcCall('\defined', [$name->toString()]),
+            new ConstFetch(new FullyQualified($name)),
+            new ConstFetch(new FullyQualified($node->name)),
+        );
     }
 
     /**
