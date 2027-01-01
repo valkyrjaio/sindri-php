@@ -37,7 +37,7 @@ final class TestRichCliControllerFixture
     {
     }
 
-    // Route with argument that has a non-null cast (covers cast !== null branch in buildArgumentExpr)
+    // Route with argument that has a non-null cast
     #[Route(name: 'rich:cast-arg', description: 'Route with cast argument')]
     #[ArgumentParameter(name: 'count', description: 'A count argument', cast: ArgumentMode::REQUIRED)]
     public function castArgAction(): void
@@ -51,7 +51,7 @@ final class TestRichCliControllerFixture
     {
     }
 
-    // Route with option that has a non-null cast (covers cast !== null branch in buildOptionExpr)
+    // Route with option that has a non-null cast
     #[Route(name: 'rich:cast-opt', description: 'Route with cast option')]
     #[OptionParameter(name: 'mode', description: 'Mode option', cast: ArgumentMode::OPTIONAL)]
     public function castOptAction(): void
