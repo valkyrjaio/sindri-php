@@ -39,8 +39,9 @@ use Sindri\Tests\Fixtures\Event\Provider\TestListenerProviderFixture;
 use Sindri\Tests\Fixtures\Event\Provider\TestMissingListenerProviderFixture;
 use Sindri\Tests\Fixtures\Grpc\Provider\TestGrpcRouteProviderFixture;
 use Sindri\Tests\Fixtures\Grpc\Provider\TestMissingControllerProviderFixture as GrpcTestMissingControllerProviderClass;
-use Sindri\Tests\Fixtures\Http\Provider\ManualDynamicRouteProviderFixture as HttpManualDynamicRouteProviderClass;
+use Sindri\Tests\Fixtures\Http\Provider\ManualDynamicRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\ManualRouteProviderFixture as HttpManualRouteProviderClass;
+use Sindri\Tests\Fixtures\Http\Provider\MissingPlaceholderRouteProviderFixture;
 use Sindri\Tests\Fixtures\Http\Provider\TestMissingControllerProviderFixture as HttpTestMissingControllerProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\TestRouteProviderFixture as HttpTestRouteProviderClass;
 use Sindri\Tests\Fixtures\Http\Provider\UnsupportedRouteProviderFixture as HttpUnsupportedRouteProviderClass;
@@ -66,6 +67,7 @@ use Valkyrja\Http\Routing\Data\Contract\DynamicRouteContract;
 use Valkyrja\Http\Routing\Data\Route;
 use Valkyrja\Http\Routing\Matcher\Matcher;
 use Valkyrja\Http\Routing\Processor\Processor;
+use Valkyrja\Http\Routing\Throwable\Exception\HttpRoutingInvalidRoutePathException;
 
 use function file_get_contents;
 use function file_put_contents;
@@ -1163,13 +1165,13 @@ final class GenerateDataFromAstTest extends TestCase
         string|null $name,
         array|null $expected,
     ): void {
-        $contents = $this->generateHttpDataContents([HttpManualDynamicRouteProviderClass::class]);
+        $contents = $this->generateHttpDataContents([ManualDynamicRouteProviderFixture::class]);
         $file     = sys_get_temp_dir() . '/' . uniqid('sindri-', true) . '.php';
         $class    = uniqid('CachedHttpRoutingData');
 
         file_put_contents($file, str_replace('class AppHttpRoutingData', "class $class", $contents));
 
-        require $file;
+        require_once $file;
 
         unlink($file);
 
@@ -1178,7 +1180,7 @@ final class GenerateDataFromAstTest extends TestCase
 
         $uncached = new RouteCollection();
 
-        foreach (new HttpManualDynamicRouteProviderClass()->getRoutes() as $route) {
+        foreach (new ManualDynamicRouteProviderFixture()->getRoutes() as $route) {
             $uncached->add(new Processor()->route($route));
         }
 
@@ -1197,6 +1199,14 @@ final class GenerateDataFromAstTest extends TestCase
                 self::assertSame($expected, $values);
             }
         }
+    }
+
+    public function testAManualDynamicRouteStopsTheGenerationWhenItsPathMissesAParameter(): void
+    {
+        $this->expectException(HttpRoutingInvalidRoutePathException::class);
+        $this->expectExceptionMessage('/manual-dynamic/{other} is missing {id}');
+
+        $this->generateHttpDataContents([MissingPlaceholderRouteProviderFixture::class]);
     }
 
     public function testGetManualRouteRequestMethodsRejectsADynamicCaseName(): void
